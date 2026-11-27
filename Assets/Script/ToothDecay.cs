@@ -1,0 +1,190 @@
+using UnityEngine;
+
+[RequireComponent(typeof(BoxCollider), typeof(SpriteRenderer))]
+public sealed class ToothDecay : MonoBehaviour
+{
+    [SerializeField, InspectorName("ต้องรักษา (ฟันผุ)")]
+    private bool needsTreatment;
+
+    [SerializeField, InspectorName("ฟันกดค้าง 2 จังหวะ")]
+    private bool sustain;
+
+    [SerializeField, InspectorName("ฟันถอน (กด 1 + 3 ครั้ง)")]
+    private bool extraction;
+
+    public bool NeedsTreatment => !IsRemoved && (needsTreatment || IsFocused) && isActiveAndEnabled;
+    public bool IsSustain => sustain;
+    public bool IsExtraction => extraction;
+    public bool IsFocused => sustain || extraction;
+    public bool IsRemoved { get; private set; }
+    public Vector3 Center => transform.TransformPoint(GetComponent<BoxCollider>().center);
+
+    private SpriteRenderer toothRenderer;
+    private SpriteRenderer glint;
+    private Vector3 restPosition;
+    private Quaternion restRotation;
+    private bool restoreRenderer;
+    private bool restoreCollider;
+    private Vector3 outward;
+    private Vector3 warningOffset;
+    private Vector3 pressOffset;
+    private Vector3 missOffset;
+    private Vector3 rockOffset;
+    private Vector3 toothPivot;
+    private Color restColor;
+    private int restSortingOrder;
+
+    public void Prepare(Sprite glintSprite)
+    {
+        if (toothRenderer != null)
+            return;
+
+        toothRenderer = GetComponent<SpriteRenderer>();
+        restPosition = transform.localPosition;
+        restRotation = transform.localRotation;
+        restColor = toothRenderer.color;
+        restSortingOrder = toothRenderer.sortingOrder;
+        Vector3 center = GetComponent<BoxCollider>().center;
+        toothPivot = Vector3.Scale(center, transform.localScale);
+        outward = transform.parent.InverseTransformPoint(Center).normalized;
+
+        var shine = new GameObject("Tooth Glint");
+        shine.transform.SetParent(transform, false);
+        shine.transform.localPosition = center + new Vector3(0.15f, 0.12f, 0f);
+        glint = shine.AddComponent<SpriteRenderer>();
+        glint.sprite = glintSprite;
+        glint.sortingLayerID = toothRenderer.sortingLayerID;
+        glint.sortingOrder = toothRenderer.sortingOrder + 1;
+        glint.enabled = false;
+    }
+
+    public void ShowWarning(float progress)
+    {
+        float bounce = Mathf.Sin(Mathf.Clamp01(progress) * Mathf.PI);
+        warningOffset = outward * (0.22f * bounce);
+        ApplyOffsets();
+        toothRenderer.color = Color.Lerp(restColor, new Color(1f, 0.87f, 0.52f), Mathf.Lerp(0.35f, 0.8f, bounce));
+        glint.color = new Color(1f, 0.95f, 0.72f, Mathf.Lerp(0.25f, 1f, bounce));
+        glint.transform.localScale = Vector3.one;
+        glint.transform.localRotation = Quaternion.identity;
+        glint.enabled = true;
+    }
+
+    public void ShowActive()
+    {
+        warningOffset = Vector3.zero;
+        ApplyOffsets();
+        toothRenderer.color = Color.Lerp(restColor, new Color(0.65f, 1f, 0.82f), 0.75f);
+        glint.color = new Color(0.87f, 1f, 0.93f, 1f);
+        glint.transform.localScale = Vector3.one;
+        glint.transform.localRotation = Quaternion.identity;
+        glint.enabled = true;
+    }
+
+    public void ShowSustain(float beats, bool holding)
+    {
+        float pulse = 0.5f + 0.5f * Mathf.Cos(beats * Mathf.PI * 2f);
+        warningOffset = outward * (0.06f + 0.07f * pulse);
+        ApplyOffsets();
+        Color violet = holding ? new Color(0.73f, 0.91f, 1f) : new Color(0.84f, 0.64f, 1f);
+        toothRenderer.color = Color.Lerp(restColor, violet, 0.75f);
+        glint.color = new Color(violet.r, violet.g, violet.b, 0.55f + 0.45f * pulse);
+        glint.transform.localScale = Vector3.one * (1.35f + 0.4f * pulse);
+        glint.transform.localRotation = Quaternion.Euler(0f, 0f, beats * 120f);
+        glint.enabled = true;
+    }
+
+    public void ShowExtraction(float liftAge, float hitAge, bool loosened, int taps)
+    {
+        float kick = loosened ? Mathf.Sin(hitAge * 32f) * Mathf.Exp(-5f * hitAge) : 0f;
+        float lift = Mathf.SmoothStep(0f, 1f, Mathf.Clamp01(liftAge / 0.32f));
+        float hover = 0.045f * Mathf.Sin(liftAge * Mathf.PI * 2f);
+        warningOffset = outward * (loosened ? 0.08f + lift * (0.72f + hover + 0.06f * taps) + 0.09f * kick : 0.08f);
+        toothRenderer.sortingOrder = loosened ? Mathf.Max(5, restSortingOrder) : restSortingOrder;
+        glint.sortingOrder = toothRenderer.sortingOrder + 1;
+        transform.localRotation = restRotation * Quaternion.Euler(0f, 0f, 12f * kick);
+        rockOffset = restRotation * toothPivot - transform.localRotation * toothPivot;
+        ApplyOffsets();
+        Color amber = new Color(1f, 0.51f + 0.08f * taps, 0.33f);
+        toothRenderer.color = Color.Lerp(restColor, amber, loosened ? 0.8f : 0.55f);
+        glint.color = new Color(1f, 0.69f, 0.35f, loosened ? 1f : 0.55f);
+        glint.transform.localScale = Vector3.one * (1.12f + 0.14f * taps);
+        glint.transform.localRotation = Quaternion.identity;
+        glint.enabled = true;
+    }
+
+    public void RemoveTooth()
+    {
+        BoxCollider collider = GetComponent<BoxCollider>();
+        restoreRenderer = toothRenderer.enabled;
+        restoreCollider = collider.enabled;
+        IsRemoved = true;
+        toothRenderer.enabled = false;
+        collider.enabled = false;
+        ClearWarning();
+    }
+
+    public void RestoreTooth()
+    {
+        if (!IsRemoved)
+            return;
+
+        IsRemoved = false;
+        toothRenderer.enabled = restoreRenderer;
+        GetComponent<BoxCollider>().enabled = restoreCollider;
+    }
+
+    public void ClearWarning()
+    {
+        if (toothRenderer == null)
+            return;
+
+        warningOffset = Vector3.zero;
+        transform.localRotation = restRotation;
+        rockOffset = Vector3.zero;
+        ApplyOffsets();
+        toothRenderer.color = restColor;
+        toothRenderer.sortingOrder = restSortingOrder;
+        glint.sortingOrder = restSortingOrder + 1;
+        glint.enabled = false;
+    }
+
+    public void ShowPressFeedback(Vector3 worldOffset)
+    {
+        if (toothRenderer == null)
+            return;
+
+        pressOffset = transform.parent.InverseTransformVector(worldOffset);
+        ApplyOffsets();
+    }
+
+    public void ClearPressFeedback()
+    {
+        if (toothRenderer == null)
+            return;
+
+        pressOffset = Vector3.zero;
+        ApplyOffsets();
+    }
+
+    public void ShowMissFeedback(float worldShake)
+    {
+        if (toothRenderer == null)
+            return;
+
+        missOffset = transform.parent.InverseTransformVector(Vector3.right * worldShake);
+        ApplyOffsets();
+    }
+
+    private void ApplyOffsets()
+    {
+        transform.localPosition = restPosition + warningOffset + pressOffset + missOffset + rockOffset;
+    }
+
+    private void OnDisable()
+    {
+        ShowMissFeedback(0f);
+        ClearPressFeedback();
+        ClearWarning();
+    }
+}
