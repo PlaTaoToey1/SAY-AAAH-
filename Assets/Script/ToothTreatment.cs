@@ -12,7 +12,7 @@ public sealed class ToothTreatment : MonoBehaviour
     private const double ExtractionEntryBeats = 3.0;
     private const double ExtractionResultBeat = 11.0;
     private const double ExtractionPanelCloseBeats = 0.55;
-    private const double ExtractionTravelBeats = 15.0;
+    private const double ExtractionTravelBeats = 13.0;
     private const double ExtractionSkipBeat = 4.0;
     private const double ExtractionWarningLead = 4.0;
     private const double ExtractionEarlyPressBeats = 0.75;
@@ -59,6 +59,7 @@ public sealed class ToothTreatment : MonoBehaviour
     [SerializeField] private TMP_Text scoreLabel;
     [SerializeField] private ComboDisplay comboDisplay;
     [SerializeField] private Image blood;
+    [SerializeField] private Image bloodPressure;
     [SerializeField] private TMP_Text roundLostLabel;
     [SerializeField, Min(0f)] private float bloodRecoveryDelay = 1f;
     [SerializeField, Min(0.01f)] private float bloodRecoveryPerSecond = 0.10f;
@@ -68,6 +69,7 @@ public sealed class ToothTreatment : MonoBehaviour
     private int consecutiveMistakes;
     private float bloodLevel = RestingBlood;
     private float bloodRecoveryRemaining;
+    private float bloodBeatPhase = -1f;
     public bool RoundLost => consecutiveMistakes >= MistakeLimit;
     [SerializeField] private TMP_Text upperGuideLabel;
     [SerializeField] private TMP_Text lowerGuideLabel;
@@ -77,6 +79,7 @@ public sealed class ToothTreatment : MonoBehaviour
     [Header("Extraction Canvas")]
     [SerializeField] private GameObject extractionPanel;
     [SerializeField] private RectTransform extractionXRay;
+    [SerializeField] private RectTransform extractionXRayUp;
     [SerializeField] private Image extractionToothImage;
     [SerializeField] private ExtractionCueArt extractionCueArt;
 
@@ -166,9 +169,15 @@ public sealed class ToothTreatment : MonoBehaviour
     private bool extractionGuideScheduled;
     private AudioSource extractionGuideAudio;
     private Vector2 xRayLowerPosition;
-    private Vector3 xRayLowerScale;
+    private Vector3 extractionImageRestScale;
     private Vector2 extractionImageCenter;
     private Vector2 extractionImageFit;
+    private Image upperExtractionTooth;
+    private Vector2 upperExtractionCenter;
+    private Vector2 upperExtractionFit;
+    private ExtractionCueArt upperExtractionArt;
+    private ExtractionCueArt activeExtractionArt;
+    private bool useUpperExtraction;
     private double extractionLoosenBeat;
     private int extractionHits;
     private int extractionPerfectHits;
@@ -239,9 +248,35 @@ public sealed class ToothTreatment : MonoBehaviour
         lower.CueAudio = CreateLaneAudio(gameplayAudio, false, 0.15f, 0.9f);
         extractionGuideAudio = CreateLaneAudio(gameplayAudio, false, 0f, 1f);
         xRayLowerPosition = extractionXRay.anchoredPosition;
-        xRayLowerScale = extractionXRay.localScale;
+        extractionImageRestScale = extractionToothImage.rectTransform.localScale;
         extractionImageCenter = extractionToothImage.rectTransform.anchoredPosition;
         extractionImageFit = extractionToothImage.rectTransform.sizeDelta;
+        if (extractionXRayUp == null)
+        {
+            foreach (RectTransform candidate in extractionPanel.transform.parent.GetComponentsInChildren<RectTransform>(true))
+            {
+                if (string.Equals(candidate.name.Replace(" ", "").Replace("-", ""), "xrayup", StringComparison.OrdinalIgnoreCase))
+                {
+                    extractionXRayUp = candidate;
+                    break;
+                }
+            }
+        }
+        if (extractionXRayUp != null)
+        {
+            foreach (Image candidate in extractionXRayUp.GetComponentsInChildren<Image>(true))
+            {
+                if (candidate.name.Replace(" ", "").StartsWith("toothExtraction", StringComparison.OrdinalIgnoreCase))
+                {
+                    upperExtractionTooth = candidate;
+                    upperExtractionCenter = candidate.rectTransform.anchoredPosition;
+                    upperExtractionFit = candidate.rectTransform.sizeDelta;
+                    break;
+                }
+            }
+            upperExtractionArt = extractionCueArt.FindOrConfigureFor(extractionXRayUp);
+            extractionXRayUp.gameObject.SetActive(false);
+        }
         extractionPanelRestScale = extractionPanel.transform.localScale;
         extractionPanel.SetActive(false);
     }
@@ -370,7 +405,9 @@ public sealed class ToothTreatment : MonoBehaviour
         Score = 0;
         consecutiveMistakes = 0;
         bloodRecoveryRemaining = 0f;
-        SetBloodLevel(RestingBlood);
+        bloodBeatPhase = -1f;
+        bloodLevel = RestingBlood;
+        UpdateBloodDisplay();
         if (roundLostLabel != null)
             roundLostLabel.gameObject.SetActive(false);
         ResetCombo();
@@ -689,20 +726,32 @@ public sealed class ToothTreatment : MonoBehaviour
         extractionLoosenBeat = elapsedBeats;
         double entryBeat = Math.Min(ExtractionEntryBeats - 1.0, Math.Max(0.0, Math.Round(inputBeat)));
         extractionPerfectEntry = Math.Abs(inputBeat - entryBeat) <= PerfectGrace;
-        extractionCueArt.ResetCues();
         bool fromUpper = focusedLane == upper;
-        extractionXRay.anchoredPosition = new Vector2(xRayLowerPosition.x,
-            fromUpper ? -xRayLowerPosition.y : xRayLowerPosition.y);
-        extractionXRay.localScale = new Vector3(xRayLowerScale.x,
-            fromUpper ? -xRayLowerScale.y : xRayLowerScale.y, xRayLowerScale.z);
-        FitExtractionImage(focusedTarget.Tooth);
+        useUpperExtraction = fromUpper && upperExtractionTooth != null;
+        activeExtractionArt = useUpperExtraction ? upperExtractionArt : extractionCueArt;
+        if (activeExtractionArt != null)
+            activeExtractionArt.ResetCues();
+
+        extractionXRay.gameObject.SetActive(!useUpperExtraction);
+        if (!useUpperExtraction)
+        {
+            extractionXRay.anchoredPosition = new Vector2(xRayLowerPosition.x,
+                fromUpper ? -xRayLowerPosition.y : xRayLowerPosition.y);
+            extractionToothImage.rectTransform.localScale = new Vector3(extractionImageRestScale.x,
+                extractionImageRestScale.y * (fromUpper ? -1f : 1f), extractionImageRestScale.z);
+        }
+        FitExtractionImage(focusedTarget.Tooth, useUpperExtraction ? upperExtractionTooth : extractionToothImage,
+            useUpperExtraction ? upperExtractionCenter : extractionImageCenter,
+            useUpperExtraction ? upperExtractionFit : extractionImageFit, fromUpper && !useUpperExtraction);
         lastExtractionHit = elapsedBeats;
         focusedLane.ArrowTapRemaining = 0.085f;
         PlayLaneSound(focusedLane, extractionLoosen, volume);
     }
 
-    private void FitExtractionImage(ToothDecay tooth)
+    private static void FitExtractionImage(ToothDecay tooth, Image toothImage, Vector2 center,
+        Vector2 fitSize, bool flipVertically)
     {
+        RectTransform image = toothImage.rectTransform;
         Sprite sprite = tooth.ToothSprite;
         if (sprite == null)
             return;
@@ -714,13 +763,15 @@ public sealed class ToothTreatment : MonoBehaviour
 
         Vector2 toothScale = (Vector2)tooth.transform.localScale;
         Vector2 scaledPixels = Vector2.Scale(visiblePixels, toothScale);
-        float fit = Mathf.Min(extractionImageFit.x / scaledPixels.x, extractionImageFit.y / scaledPixels.y);
+        float fit = Mathf.Min(fitSize.x / scaledPixels.x, fitSize.y / scaledPixels.y);
         Vector2 uiScale = toothScale * fit;
         Vector2 centerPixels = sprite.pivot + (Vector2)shape.center * sprite.pixelsPerUnit;
-        RectTransform image = extractionToothImage.rectTransform;
-        extractionToothImage.sprite = sprite;
+        toothImage.sprite = sprite;
         image.sizeDelta = Vector2.Scale(sprite.rect.size, uiScale);
-        image.anchoredPosition = extractionImageCenter - Vector2.Scale(centerPixels - sprite.rect.size * 0.5f, uiScale);
+        Vector2 centerOffset = Vector2.Scale(centerPixels - sprite.rect.size * 0.5f, uiScale);
+        if (flipVertically)
+            centerOffset.y = -centerOffset.y;
+        image.anchoredPosition = center - centerOffset;
     }
 
     private void HitExtractionTap(double elapsedBeats, double expectedBeat, float volume)
@@ -772,6 +823,8 @@ public sealed class ToothTreatment : MonoBehaviour
 
         CancelLane(focusedLane);
         extractionPanel.SetActive(false);
+        if (extractionXRayUp != null)
+            extractionXRayUp.gameObject.SetActive(false);
         if (extractionGuideScheduled && extractionGuideAudio != null)
         {
             extractionGuideAudio.Stop();
@@ -811,6 +864,8 @@ public sealed class ToothTreatment : MonoBehaviour
 
     public void FinishSong()
     {
+        bloodBeatPhase = -1f;
+        UpdateBloodDisplay();
         EndFocus();
         CancelHold();
         ClearLaneCues(upper);
@@ -991,11 +1046,31 @@ public sealed class ToothTreatment : MonoBehaviour
         UpdatePressFeedback(lane);
     }
 
-    private void SetBloodLevel(float level)
+    public void SetBloodBeat(double songBeat)
     {
-        bloodLevel = Mathf.Clamp01(level);
+        bloodBeatPhase = songBeat < 0.0 ? -1f : (float)(songBeat - Math.Floor(songBeat));
+    }
+
+    private void UpdateBloodDisplay()
+    {
+        float beat = RoundLost ? -1f : bloodBeatPhase;
+        float pressurePulse = 0f;
+        float heartbeat = 0f;
+        if (beat >= 0f)
+        {
+            pressurePulse = 1f - Mathf.SmoothStep(0f, 1f, Mathf.Clamp01(beat / 0.35f));
+            float secondBeat = Mathf.Clamp01(1f - Mathf.Abs(beat - 0.25f) / 0.09f);
+            heartbeat = 0.02f * pressurePulse + 0.01f * Mathf.SmoothStep(0f, 1f, secondBeat);
+        }
+
         if (blood != null)
-            blood.fillAmount = bloodLevel;
+            blood.fillAmount = Mathf.Clamp01(bloodLevel + heartbeat);
+        if (bloodPressure != null)
+        {
+            Color tint = bloodPressure.color;
+            tint.a = consecutiveMistakes == 0 ? 0f : Mathf.Clamp01((15f + (consecutiveMistakes - 1) * 20f + 5f * pressurePulse) / 100f);
+            bloodPressure.color = tint;
+        }
     }
 
     private void RecoverBlood(float deltaTime)
@@ -1005,7 +1080,7 @@ public sealed class ToothTreatment : MonoBehaviour
 
         float recoveryTime = Mathf.Max(0f, deltaTime - bloodRecoveryRemaining);
         bloodRecoveryRemaining = Mathf.Max(0f, bloodRecoveryRemaining - deltaTime);
-        SetBloodLevel(Mathf.MoveTowards(bloodLevel, RestingBlood, bloodRecoveryPerSecond * recoveryTime));
+        bloodLevel = Mathf.MoveTowards(bloodLevel, RestingBlood, bloodRecoveryPerSecond * recoveryTime);
     }
 
     private void RecordMistake()
@@ -1015,7 +1090,7 @@ public sealed class ToothTreatment : MonoBehaviour
 
         consecutiveMistakes++;
         bloodRecoveryRemaining = bloodRecoveryDelay;
-        SetBloodLevel(RoundLost ? 1f : bloodLevel + (1f - RestingBlood) / MistakeLimit);
+        bloodLevel = RoundLost ? 1f : Mathf.Clamp01(bloodLevel + (1f - RestingBlood) / MistakeLimit);
         if (RoundLost && roundLostLabel != null)
             roundLostLabel.gameObject.SetActive(true);
 
@@ -1217,6 +1292,7 @@ public sealed class ToothTreatment : MonoBehaviour
     private void LateUpdate()
     {
         RecoverBlood(Time.deltaTime);
+        UpdateBloodDisplay();
         UpdateExtractionPanel();
         if (debugCanvas == null)
             return;
@@ -1248,6 +1324,8 @@ public sealed class ToothTreatment : MonoBehaviour
         double sinceResult = extractionElapsedBeats - ExtractionResultBeat;
         bool visible = ready && !AudioListener.pause && HasFocusedTooth && focusedTarget.Tooth.IsExtraction &&
             extractionLoosened && sinceResult < ExtractionPanelCloseBeats;
+        if (extractionXRayUp != null && extractionXRayUp.gameObject.activeSelf != (visible && useUpperExtraction))
+            extractionXRayUp.gameObject.SetActive(visible && useUpperExtraction);
         if (extractionPanel.activeSelf != visible)
             extractionPanel.SetActive(visible);
 
@@ -1258,15 +1336,15 @@ public sealed class ToothTreatment : MonoBehaviour
             extractionPanel.transform.localScale = new Vector3(extractionPanelRestScale.x * scale,
                 extractionPanelRestScale.y * scale, extractionPanelRestScale.z);
             if (sinceResult < 0.0)
-                extractionCueArt.Draw(extractionElapsedBeats, ExtractionResponseBeat, ExtractionTapSpacing,
+                activeExtractionArt?.Draw(extractionElapsedBeats, ExtractionResponseBeat, ExtractionTapSpacing,
                     ExtractionTapCount, ExtractionTapTolerance, focusedLane.CueAudio);
             else
-                extractionCueArt.Hide();
+                activeExtractionArt?.Hide();
         }
         else
         {
             extractionPanel.transform.localScale = extractionPanelRestScale;
-            extractionCueArt.Hide();
+            activeExtractionArt?.Hide();
         }
     }
 

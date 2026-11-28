@@ -36,6 +36,32 @@ public sealed class ExtractionCueArt : MonoBehaviour
     private RectTransform viewport;
     private Marker[] markers;
 
+    public ExtractionCueArt FindOrConfigureFor(RectTransform window)
+    {
+        if (!window.TryGetComponent(out ExtractionCueArt art))
+            art = window.gameObject.AddComponent<ExtractionCueArt>();
+
+        if (art.effectFrame != null && art.clickPoint != null && art.check != null)
+            return art;
+
+        foreach (Image image in window.GetComponentsInChildren<Image>(true))
+        {
+            string name = image.name.Replace(" ", "");
+            if (name == "Effect")
+                art.effectFrame = image;
+            else if (name == "ClickPoint")
+                art.clickPoint = image;
+            else if (name == "Check")
+                art.check = image;
+        }
+        art.spinTurns = spinTurns;
+        art.checkStartScale = checkStartScale;
+        art.checkShrinkBeats = checkShrinkBeats;
+        art.chargeSound = chargeSound;
+        art.chargeVolume = chargeVolume;
+        return art.effectFrame != null && art.clickPoint != null && art.check != null ? art : null;
+    }
+
     public void Draw(double beat, double firstHit, double spacing, int count, double hitTolerance,
         AudioSource effectsAudio)
     {

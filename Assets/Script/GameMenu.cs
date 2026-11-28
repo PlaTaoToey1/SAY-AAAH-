@@ -66,7 +66,10 @@ public sealed class GameMenu : MonoBehaviour
         if (!titleScreen)
         {
             if (rhythm != null)
+            {
+                rhythm.CancelCountdown();
                 rhythm.CancelActiveInput();
+            }
             previousListenerPause = AudioListener.pause;
             pausedBySettings = true;
             AudioListener.pause = true;
@@ -86,7 +89,13 @@ public sealed class GameMenu : MonoBehaviour
         }
 
         settings.Close();
-        RestoreAudio();
+        if (pausedBySettings && rhythm != null && rhythm.isActiveAndEnabled)
+        {
+            pausedBySettings = false;
+            rhythm.BeginCountdown(previousListenerPause);
+        }
+        else
+            RestoreAudio();
         GameAudioSettings.Save();
         ignoreStartFrame = Time.frameCount;
         ClearSelection();

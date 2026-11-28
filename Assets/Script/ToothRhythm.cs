@@ -1,4 +1,5 @@
 using System;
+using TMPro;
 using UnityEngine;
 
 [RequireComponent(typeof(AudioSource))]
@@ -6,6 +7,8 @@ public sealed class ToothRhythm : MonoBehaviour
 {
     private const double SecondsPerMinute = 60.0;
     private const double PlaybackLeadTime = 0.12;
+    private const int CountdownNumbers = 3;
+    private const int CountdownBeatsPerNumber = 2;
     private const double FullTurn = 2.0 * Math.PI;
 
     [SerializeField] private Transform upTooth;
@@ -26,6 +29,11 @@ public sealed class ToothRhythm : MonoBehaviour
     [Tooltip("Seconds from the start of the song to the first gameplay beat.")]
     private float firstBeatOffset = 0.504f;
 
+    [Header("Countdown")]
+    [SerializeField] private GameObject countdownPanel;
+    [SerializeField] private TMP_Text countdownText;
+    [SerializeField, Range(0f, 30f)] private float countdownRockDegrees = 12f;
+
     private AudioSource songSource;
     private AudioSource effectsSource;
     private ToothTreatment treatment;
@@ -45,10 +53,20 @@ public sealed class ToothRhythm : MonoBehaviour
     private double firstBeatTime;
     private double upperBeatOffset;
     private double lowerBeatOffset;
+    private bool songStartPending;
+    private bool countdownActive;
+    private bool listenerPauseBeforeCountdown;
+    private double countdownStartedAt;
+    private Quaternion countdownRestRotation;
+    private int displayedCountdownNumber;
+
+    private double BeatsPerSecond => Math.Max(1f, songBpm) / SecondsPerMinute;
 
     private void Awake()
     {
         songSource = GetComponent<AudioSource>();
+        if (countdownText != null)
+            countdownRestRotation = countdownText.rectTransform.localRotation;
         effectsSource = gameObject.AddComponent<AudioSource>();
         effectsSource.playOnAwake = false;
         effectsSource.spatialBlend = 0f;
@@ -74,11 +92,23 @@ public sealed class ToothRhythm : MonoBehaviour
         ApplyAudioSettings();
 
         toothProgress = 0.0;
-        double startTime = AudioSettings.dspTime;
         songSource.loop = false;
         songSource.pitch = 1f;
-        songEndTime = double.PositiveInfinity;
         songFinished = false;
+        songStartPending = true;
+        jawBeatOffset = 0f;
+        ApplyPanelShift(0f);
+        ApplyRotation(upperBeatOffset, lowerBeatOffset);
+        if (treatment != null)
+            treatment.ResetRound();
+        BeginCountdown(AudioListener.pause);
+    }
+
+    private void StartSong()
+    {
+        songStartPending = false;
+        double startTime = AudioSettings.dspTime;
+        songEndTime = double.PositiveInfinity;
         if (songSource.clip != null)
         {
             startTime += PlaybackLeadTime;
@@ -86,19 +116,72 @@ public sealed class ToothRhythm : MonoBehaviour
             songEndTime = startTime + (double)songSource.clip.samples / songSource.clip.frequency;
             startTime += firstBeatOffset;
         }
-
         lastDspTime = startTime;
         firstBeatTime = startTime;
-        jawBeatOffset = 0f;
-        ApplyPanelShift(0f);
-        ApplyRotation(upperBeatOffset, lowerBeatOffset);
-        if (treatment != null)
-            treatment.ResetRound();
+    }
+
+    public void BeginCountdown(bool restoreListenerPause)
+    {
+        if (songFinished || countdownPanel == null || countdownText == null)
+        {
+            AudioListener.pause = restoreListenerPause;
+            if (songStartPending)
+                StartSong();
+            return;
+        }
+
+        listenerPauseBeforeCountdown = restoreListenerPause;
+        AudioListener.pause = true;
+        countdownActive = true;
+        countdownStartedAt = Time.realtimeSinceStartupAsDouble;
+        displayedCountdownNumber = 0;
+        countdownPanel.SetActive(true);
+        DrawCountdown(0.0);
+    }
+
+    public void CancelCountdown()
+    {
+        if (!countdownActive)
+            return;
+
+        countdownActive = false;
+        countdownPanel.SetActive(false);
+        countdownText.rectTransform.localRotation = countdownRestRotation;
+        AudioListener.pause = listenerPauseBeforeCountdown;
+    }
+
+    private void DrawCountdown(double elapsedBeats)
+    {
+        int beat = (int)elapsedBeats;
+        int number = CountdownNumbers - beat / CountdownBeatsPerNumber;
+        if (displayedCountdownNumber != number)
+        {
+            displayedCountdownNumber = number;
+            countdownText.SetText("{0:0}", number);
+        }
+
+        float phase = (float)(elapsedBeats - beat);
+        float direction = beat % 2 == 0 ? -1f : 1f;
+        float rock = direction * countdownRockDegrees * (1f - Mathf.SmoothStep(0f, 1f, phase));
+        countdownText.rectTransform.localRotation = countdownRestRotation * Quaternion.Euler(0f, 0f, rock);
     }
 
     private void Update()
     {
-        if (AudioListener.pause)
+        if (countdownActive)
+        {
+            double elapsedBeats = (Time.realtimeSinceStartupAsDouble - countdownStartedAt) * BeatsPerSecond;
+            if (elapsedBeats < CountdownNumbers * CountdownBeatsPerNumber)
+                DrawCountdown(elapsedBeats);
+            else
+            {
+                CancelCountdown();
+                if (songStartPending)
+                    StartSong();
+            }
+            return;
+        }
+        if (AudioListener.pause || songStartPending)
             return;
 
         double now = AudioSettings.dspTime;
@@ -118,8 +201,10 @@ public sealed class ToothRhythm : MonoBehaviour
             return;
         }
 
-        double rate = Math.Max(1f, songBpm) / SecondsPerMinute;
+        double rate = BeatsPerSecond;
         double songBeat = (now - firstBeatTime) * rate;
+        if (treatment != null)
+            treatment.SetBloodBeat(songBeat);
         float beatDistance = (float)Math.Abs(songBeat - Math.Round(songBeat));
         jawBeatOffset = jawBeatTravel * Mathf.SmoothStep(0f, 1f, Mathf.Clamp01(1f - beatDistance / 0.20f));
         ApplyPanelShift(panelShift);
@@ -232,6 +317,7 @@ public sealed class ToothRhythm : MonoBehaviour
 
     private void OnDisable()
     {
+        CancelCountdown();
         GameAudioSettings.Changed -= ApplyAudioSettings;
         if (treatment != null)
             treatment.EndFocus();
