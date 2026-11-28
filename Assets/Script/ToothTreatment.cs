@@ -10,16 +10,16 @@ public sealed class ToothTreatment : MonoBehaviour
     private const double ExtractionStepBeats = 2.0;
     private const int ExtractionTapCount = 3;
     private const double ExtractionEntryBeats = 3.0;
-    private const double ExtractionPanelEndBeat = 14.0;
+    private const double ExtractionResultBeat = 11.0;
+    private const double ExtractionPanelCloseBeats = 0.55;
     private const double ExtractionTravelBeats = 15.0;
     private const double ExtractionSkipBeat = 4.0;
     private const double ExtractionWarningLead = 4.0;
     private const double ExtractionEarlyPressBeats = 0.75;
     private const double ExtractionGuideBeat = ExtractionStepBeats;
-    private const double ExtractionResponseBeat = 7.0;
+    private const double ExtractionResponseBeat = 5.0;
     private const double ExtractionTapSpacing = ExtractionStepBeats;
     private const double ExtractionTapTolerance = 0.22;
-    private const double ExtractionFrameApproachBeats = 0.68 * ExtractionStepBeats;
     private const double ExtractionSlideBeats = 0.30;
     private const double GuideRecordingBeatsPerSecond = 144.0 / 60.0;
     private const double SustainReleaseGrace = 0.18;
@@ -66,7 +66,7 @@ public sealed class ToothTreatment : MonoBehaviour
     [SerializeField] private GameObject extractionPanel;
     [SerializeField] private RectTransform extractionXRay;
     [SerializeField] private Image extractionToothImage;
-    [SerializeField] private Image extractionRingImage;
+    [SerializeField] private ExtractionCueArt extractionCueArt;
 
     [Header("Extraction Sounds")]
     [SerializeField] private AudioClip extractionWarning;
@@ -127,6 +127,7 @@ public sealed class ToothTreatment : MonoBehaviour
         public ToothDecay MissTooth;
         public float MissElapsed;
         public KeyCode EarlyFocusKey;
+        public double EarlyFocusInputBeat;
         public double PressedAt;
         public double TargetStart;
         public double TargetEnd;
@@ -154,6 +155,10 @@ public sealed class ToothTreatment : MonoBehaviour
     private Vector2 extractionImageFit;
     private double extractionLoosenBeat;
     private int extractionHits;
+    private int extractionPerfectHits;
+    private bool extractionPerfectEntry;
+    private bool extractionScored;
+    private Vector3 extractionPanelRestScale;
     private int extractionTapIndex;
     private double lastExtractionHit;
     private double extractionElapsedBeats;
@@ -221,6 +226,7 @@ public sealed class ToothTreatment : MonoBehaviour
         xRayLowerScale = extractionXRay.localScale;
         extractionImageCenter = extractionToothImage.rectTransform.anchoredPosition;
         extractionImageFit = extractionToothImage.rectTransform.sizeDelta;
+        extractionPanelRestScale = extractionPanel.transform.localScale;
         extractionPanel.SetActive(false);
     }
 
@@ -412,6 +418,7 @@ public sealed class ToothTreatment : MonoBehaviour
             return false;
 
         KeyCode key = lane == upper ? upperBinding : lowerBinding;
+        double bufferedInputBeat = lane.EarlyFocusInputBeat;
         bool preparedPress = key != KeyCode.None && lane.EarlyFocusPress == next &&
             lane.EarlyFocusKey == key && (Input.GetKey(key) || (!next.Tooth.IsExtraction && Input.GetKeyUp(key)));
 
@@ -433,10 +440,13 @@ public sealed class ToothTreatment : MonoBehaviour
             extractionShiftCaptured = false;
             extractionGuideScheduled = false;
             extractionHits = 0;
+            extractionPerfectHits = 0;
+            extractionPerfectEntry = false;
+            extractionScored = false;
             extractionTapIndex = 0;
             extractionElapsedBeats = 0.0;
             if (preparedPress)
-                LoosenTooth(0.0, audioSource.volume);
+                LoosenTooth(0.0, bufferedInputBeat, audioSource.volume);
         }
         else
         {
@@ -554,7 +564,7 @@ public sealed class ToothTreatment : MonoBehaviour
         {
             lane.CurrentGuide = Guide.ExtractionReady;
             if (entryPressed && elapsedBeats < ExtractionEntryBeats)
-                LoosenTooth(elapsedBeats, audioSource.volume);
+                LoosenTooth(elapsedBeats, elapsedBeats, audioSource.volume);
             else if (elapsedBeats >= ExtractionEntryBeats)
             {
                 FailExtraction($"Press {key} on beat 1, 2 or 3");
@@ -592,25 +602,20 @@ public sealed class ToothTreatment : MonoBehaviour
                 double expectedTap = ExtractionResponseBeat + extractionTapIndex * ExtractionTapSpacing;
                 if (Math.Abs(elapsedBeats - expectedTap) <= ExtractionTapTolerance)
                 {
-                    HitExtractionTap(elapsedBeats, audioSource.volume);
+                    HitExtractionTap(elapsedBeats, expectedTap, audioSource.volume);
                     extractionTapIndex++;
                 }
                 else
                     StartWrongBeat(lane, focusedTarget.FirstStart, audioSource);
             }
 
-            if (elapsedBeats >= ExtractionPanelEndBeat && !focusedTarget.Treated)
-            {
-                if (extractionHits == ExtractionTapCount)
-                    RemoveExtractedTooth(audioSource.volume);
-                else
-                    lane.LastScore = 0.0;
-            }
+            if (!extractionScored && elapsedBeats >= ExtractionResultBeat)
+                ScoreExtraction(audioSource.volume);
         }
 
         if (focusedTarget.Treated)
             lane.CurrentGuide = Guide.ExtractionSuccess;
-        else if (extractionFailed && elapsedBeats >= FocusDurationBeats)
+        else if (extractionFailed && (extractionScored || elapsedBeats >= FocusDurationBeats))
             lane.CurrentGuide = Guide.ExtractionMiss;
 
         if (!focusedTarget.Tooth.IsRemoved)
@@ -633,10 +638,13 @@ public sealed class ToothTreatment : MonoBehaviour
         extractionMissReason = reason;
     }
 
-    private void LoosenTooth(double elapsedBeats, float volume)
+    private void LoosenTooth(double elapsedBeats, double inputBeat, float volume)
     {
         extractionLoosened = true;
         extractionLoosenBeat = elapsedBeats;
+        double entryBeat = Math.Min(ExtractionEntryBeats - 1.0, Math.Max(0.0, Math.Round(inputBeat)));
+        extractionPerfectEntry = Math.Abs(inputBeat - entryBeat) <= PerfectGrace;
+        extractionCueArt.ResetCues();
         bool fromUpper = focusedLane == upper;
         extractionXRay.anchoredPosition = new Vector2(xRayLowerPosition.x,
             fromUpper ? -xRayLowerPosition.y : xRayLowerPosition.y);
@@ -670,20 +678,29 @@ public sealed class ToothTreatment : MonoBehaviour
         image.anchoredPosition = extractionImageCenter - Vector2.Scale(centerPixels - sprite.rect.size * 0.5f, uiScale);
     }
 
-    private void HitExtractionTap(double elapsedBeats, float volume)
+    private void HitExtractionTap(double elapsedBeats, double expectedBeat, float volume)
     {
         extractionHits++;
+        if (Math.Abs(elapsedBeats - expectedBeat) <= PerfectGrace)
+            extractionPerfectHits++;
         lastExtractionHit = elapsedBeats;
         PlayLaneSound(focusedLane, extractionStrike, volume);
     }
 
-    private void RemoveExtractedTooth(float volume)
+    private void ScoreExtraction(float volume)
     {
-        focusedTarget.Treated = true;
-        focusedTarget.Tooth.RemoveTooth();
-        focusedLane.LastScore = 1.0;
-        Score += 1.0;
-        PlayLaneSound(focusedLane, extractionPop, volume);
+        extractionScored = true;
+        bool perfect = extractionPerfectEntry && extractionPerfectHits == ExtractionTapCount;
+        double earned = (1 + extractionHits) * (perfect ? 2 : 1);
+        focusedLane.LastScore = earned;
+        Score += earned;
+
+        if (extractionHits == ExtractionTapCount)
+        {
+            focusedTarget.Treated = true;
+            focusedTarget.Tooth.RemoveTooth();
+            PlayLaneSound(focusedLane, extractionPop, volume);
+        }
     }
 
     private static void PlayLaneSound(Lane lane, AudioClip clip, float volume)
@@ -745,6 +762,7 @@ public sealed class ToothTreatment : MonoBehaviour
 
         Target closest = null;
         Target approachingFocus = null;
+        double approachingInputBeat = 0.0;
         double closestDistance = 0.25;
         Cue cue = Cue.None;
         lane.CurrentGuide = Guide.None;
@@ -765,7 +783,10 @@ public sealed class ToothTreatment : MonoBehaviour
                 bool extraction = target.Tooth.IsExtraction;
                 double grace = extraction ? ExtractionEarlyPressBeats : PerfectGrace;
                 if (pressed && untilFocus >= 0.0 && untilFocus <= grace)
+                {
                     approachingFocus = target;
+                    approachingInputBeat = -untilFocus;
+                }
 
                 double warningLead = extraction ? ExtractionWarningLead : WarningBeats;
                 if (untilFocus >= 0.0 && untilFocus <= warningLead)
@@ -871,6 +892,7 @@ public sealed class ToothTreatment : MonoBehaviour
         {
             lane.EarlyFocusPress = approachingFocus;
             lane.EarlyFocusKey = key;
+            lane.EarlyFocusInputBeat = approachingInputBeat;
         }
         else if (pressed)
         {
@@ -1017,7 +1039,11 @@ public sealed class ToothTreatment : MonoBehaviour
             double scoredRelease = SnapNear(releasedAt, targetEnd);
             double overlap = Math.Max(0.0, Math.Min(scoredRelease, targetEnd) - Math.Max(scoredPress, lane.TargetStart));
             double total = Math.Max(scoredRelease, targetEnd) - Math.Min(scoredPress, lane.TargetStart);
-            earned = Math.Round(overlap / total, 2, MidpointRounding.AwayFromZero);
+            double accuracy = overlap / total;
+            bool perfect = scoredPress == lane.TargetStart && scoredRelease == targetEnd;
+            earned = isSustain && perfect
+                ? 3.0
+                : Math.Round(accuracy * (isSustain ? 2.0 : 1.0), 2, MidpointRounding.AwayFromZero);
 
             if (earned > 0)
             {
@@ -1065,7 +1091,7 @@ public sealed class ToothTreatment : MonoBehaviour
             string key = focusedLane == upper ? upperKey : lowerKey;
             string input = extractionLoosened ? "Extraction" : $"Press {key}";
             string detail = extractionFailed ? $"\\n{extractionMissReason}" : "";
-            extractionStateLabel.text = $"{input}   Space: {extractionHits}/3\\nBeat {Math.Min(ExtractionPanelEndBeat, Math.Floor(extractionElapsedBeats) + 1.0):0}/{ExtractionPanelEndBeat:0}{detail}";
+            extractionStateLabel.text = $"{input}   Space: {extractionHits}/3\\nBeat {Math.Min(ExtractionResultBeat + 1.0, Math.Floor(extractionElapsedBeats) + 1.0):0}/{ExtractionResultBeat + 1.0:0}{detail}";
         }
 
         UpdateGuide(upper, upperKey, upperGuideLabel, upperHoldBar);
@@ -1074,19 +1100,29 @@ public sealed class ToothTreatment : MonoBehaviour
 
     private void UpdateExtractionPanel()
     {
+        double sinceResult = extractionElapsedBeats - ExtractionResultBeat;
         bool visible = ready && !AudioListener.pause && HasFocusedTooth && focusedTarget.Tooth.IsExtraction &&
-            extractionLoosened && extractionElapsedBeats < ExtractionPanelEndBeat;
+            extractionLoosened && sinceResult < ExtractionPanelCloseBeats;
         if (extractionPanel.activeSelf != visible)
             extractionPanel.SetActive(visible);
 
-        if (visible && TryGetExtractionRing(extractionElapsedBeats, out float scale, out Color color))
+        if (visible)
         {
-            extractionRingImage.rectTransform.localScale = new Vector3(scale, scale, 1f);
-            extractionRingImage.color = color;
-            extractionRingImage.enabled = true;
+            float contraction = Mathf.SmoothStep(0f, 1f, Mathf.Clamp01((float)(sinceResult / ExtractionPanelCloseBeats)));
+            float scale = 1f - contraction;
+            extractionPanel.transform.localScale = new Vector3(extractionPanelRestScale.x * scale,
+                extractionPanelRestScale.y * scale, extractionPanelRestScale.z);
+            if (sinceResult < 0.0)
+                extractionCueArt.Draw(extractionElapsedBeats, ExtractionResponseBeat, ExtractionTapSpacing,
+                    ExtractionTapCount, ExtractionTapTolerance);
+            else
+                extractionCueArt.Hide();
         }
         else
-            extractionRingImage.enabled = false;
+        {
+            extractionPanel.transform.localScale = extractionPanelRestScale;
+            extractionCueArt.Hide();
+        }
     }
 
     private Vector2 ScreenToCanvas(Vector2 screen)
@@ -1094,30 +1130,6 @@ public sealed class ToothTreatment : MonoBehaviour
         RectTransform root = (RectTransform)debugCanvas.transform;
         RectTransformUtility.ScreenPointToLocalPointInRectangle(root, screen, null, out Vector2 local);
         return local;
-    }
-
-    private static bool TryGetExtractionRing(double beat, out float scale, out Color color)
-    {
-        scale = 1f;
-        color = Color.clear;
-        if (beat < ExtractionResponseBeat - ExtractionFrameApproachBeats)
-            return false;
-
-        int responseIndex = Math.Max(0, (int)Math.Ceiling(
-            (beat - ExtractionResponseBeat - ExtractionTapTolerance) / ExtractionTapSpacing));
-        if (responseIndex >= ExtractionTapCount)
-            return false;
-
-        double untilHit = ExtractionResponseBeat + responseIndex * ExtractionTapSpacing - beat;
-        if (untilHit > ExtractionFrameApproachBeats)
-            return false;
-
-        float remaining = Mathf.Clamp01((float)(untilHit / ExtractionFrameApproachBeats));
-        scale = 1f + 0.55f * remaining;
-        color = Math.Abs(untilHit) <= ExtractionTapTolerance
-            ? new Color(0.62f, 1f, 0.82f)
-            : new Color(1f, 0.84f, 0.53f, Mathf.Lerp(0.95f, 0.48f, remaining));
-        return true;
     }
 
     private void UpdateGuide(Lane lane, string key, TMP_Text label, Image holdBar)
@@ -1156,8 +1168,13 @@ public sealed class ToothTreatment : MonoBehaviour
             case Guide.ExtractionTap:
                 label.text = $"SPACE {extractionHits}/3";
                 break;
-            case Guide.ExtractionSuccess: label.text = "TOOTH OUT!"; break;
-            case Guide.ExtractionMiss: label.text = "MISSED"; break;
+            case Guide.ExtractionSuccess:
+                label.text = extractionPerfectEntry && extractionPerfectHits == ExtractionTapCount
+                    ? "PERFECT  +8.00" : "TOOTH OUT  +4.00";
+                break;
+            case Guide.ExtractionMiss:
+                label.text = extractionScored ? $"+{lane.LastScore.GetValueOrDefault():F2}" : "MISSED";
+                break;
         }
     }
 }
