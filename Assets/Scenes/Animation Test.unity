@@ -186,6 +186,14 @@ PrefabInstance:
       propertyPath: m_LocalEulerAnglesHint.z
       value: 0
       objectReference: {fileID: 0}
+    - target: {fileID: 3042042138096354814, guid: 23aaf05af93c26e4280a846cd3b7ef31, type: 3}
+      propertyPath: m_Enabled
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 7055638581100794786, guid: 23aaf05af93c26e4280a846cd3b7ef31, type: 3}
+      propertyPath: m_Enabled
+      value: 0
+      objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects:
@@ -202,6 +210,15 @@ PrefabInstance:
       insertIndex: -1
       addedObject: {fileID: 163375551}
     m_AddedComponents:
+    - targetCorrespondingSourceObject: {fileID: -8653719598885068355, guid: 23aaf05af93c26e4280a846cd3b7ef31, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 96631592}
+    - targetCorrespondingSourceObject: {fileID: -1809868673912480148, guid: 23aaf05af93c26e4280a846cd3b7ef31, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 96631593}
+    - targetCorrespondingSourceObject: {fileID: -1809868673912480148, guid: 23aaf05af93c26e4280a846cd3b7ef31, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 96631594}
     - targetCorrespondingSourceObject: {fileID: -6658201745194227187, guid: 23aaf05af93c26e4280a846cd3b7ef31, type: 3}
       insertIndex: -1
       addedObject: {fileID: 96631589}
@@ -309,6 +326,118 @@ MonoBehaviour:
   warpPose: 0
   poseBanks: []
   linkedMask: {fileID: 271190622}
+--- !u!1 &96631590 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: -8653719598885068355, guid: 23aaf05af93c26e4280a846cd3b7ef31, type: 3}
+  m_PrefabInstance: {fileID: 96631585}
+  m_PrefabAsset: {fileID: 0}
+--- !u!1 &96631591 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: -1809868673912480148, guid: 23aaf05af93c26e4280a846cd3b7ef31, type: 3}
+  m_PrefabInstance: {fileID: 96631585}
+  m_PrefabAsset: {fileID: 0}
+--- !u!210 &96631592
+SortingGroup:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 96631590}
+  m_Enabled: 1
+  m_SortingLayerID: 0
+  m_SortingLayer: 0
+  m_SortingOrder: 0
+  m_SortAtRoot: 0
+--- !u!114 &96631593
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 96631591}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: a74a447f424143e9b7fd0f3be9880698, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  columns: 4
+  rows: 4
+  weight: 0
+  negativePose:
+  - {x: 0, y: 0}
+  - {x: 0, y: 0}
+  - {x: 0, y: 0}
+  - {x: 0, y: 0}
+  - {x: 0, y: 0}
+  - {x: 0, y: 0}
+  - {x: 0, y: 0}
+  - {x: 0, y: 0}
+  - {x: 0, y: 0}
+  - {x: 0, y: 0}
+  - {x: 0, y: 0}
+  - {x: 0, y: 0}
+  - {x: 0, y: 0}
+  - {x: 0, y: 0}
+  - {x: 0, y: 0}
+  - {x: 0, y: 0}
+  positivePose:
+  - {x: 0, y: 0}
+  - {x: 0, y: 0}
+  - {x: 0, y: 0}
+  - {x: 0, y: 0}
+  - {x: 0, y: 0}
+  - {x: 0, y: 0}
+  - {x: 0, y: 0}
+  - {x: 0, y: 0}
+  - {x: 0, y: 0}
+  - {x: 0, y: 0}
+  - {x: 0, y: 0}
+  - {x: 0, y: 0}
+  - {x: 0, y: 0}
+  - {x: 0, y: 0}
+  - {x: 0, y: 0}
+  - {x: 0, y: 0}
+  keyedCage:
+    point00: {x: 0, y: 0}
+    point01: {x: 0, y: 0}
+    point02: {x: 0, y: 0}
+    point03: {x: 0, y: 0}
+    point04: {x: 0, y: 0}
+    point05: {x: 0, y: 0}
+    point06: {x: 0, y: 0}
+    point07: {x: 0, y: 0}
+    point08: {x: 0, y: 0}
+    point09: {x: 0, y: 0}
+    point10: {x: 0, y: 0}
+    point11: {x: 0, y: 0}
+    point12: {x: 0, y: 0}
+    point13: {x: 0, y: 0}
+    point14: {x: 0, y: 0}
+    point15: {x: 0, y: 0}
+  warpPose: 0
+  poseBanks: []
+  linkedMask: {fileID: 1354251306}
+--- !u!95 &96631594
+Animator:
+  serializedVersion: 5
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 96631591}
+  m_Enabled: 1
+  m_Avatar: {fileID: 0}
+  m_Controller: {fileID: 9100000, guid: 6435b9c8b399adb4390f3a9228171dc4, type: 2}
+  m_CullingMode: 0
+  m_UpdateMode: 0
+  m_ApplyRootMotion: 0
+  m_LinearVelocityBlending: 0
+  m_StabilizeFeet: 0
+  m_WarningMessage: 
+  m_HasTransformHierarchy: 1
+  m_AllowConstantClipSamplingOptimization: 1
+  m_KeepAnimatorStateOnDisable: 0
+  m_WriteDefaultValuesOnDisable: 0
 --- !u!1 &163375550
 GameObject:
   m_ObjectHideFlags: 0
@@ -335,7 +464,7 @@ Transform:
   m_GameObject: {fileID: 163375550}
   serializedVersion: 2
   m_LocalRotation: {x: -0, y: -0, z: -0.60871136, w: 0.7933918}
-  m_LocalPosition: {x: 7.1764307, y: -14.549443, z: 0}
+  m_LocalPosition: {x: 2.5031447, y: -0.5298919, z: 0}
   m_LocalScale: {x: 1.0198647, y: 1.0198647, z: 1.0198646}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -381,7 +510,7 @@ SpriteRenderer:
   m_LightmapParameters: {fileID: 0}
   m_SortingLayerID: 0
   m_SortingLayer: 0
-  m_SortingOrder: 6
+  m_SortingOrder: 7
   m_Sprite: {fileID: 5732918538601223601, guid: 23aaf05af93c26e4280a846cd3b7ef31, type: 3}
   m_Color: {r: 1, g: 1, b: 1, a: 1}
   m_FlipX: 0
@@ -418,9 +547,9 @@ Transform:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 271190620}
   serializedVersion: 2
-  m_LocalRotation: {x: -0, y: -0, z: -0.60871106, w: 0.793392}
-  m_LocalPosition: {x: 7.1020784, y: -14.469059, z: 0}
-  m_LocalScale: {x: 1.0198647, y: 1.0198647, z: 1.0198646}
+  m_LocalRotation: {x: 0, y: 0, z: -0.59757644, w: 0.801812}
+  m_LocalPosition: {x: 2.460612, y: -0.47474477, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
   m_Father: {fileID: 96631586}
@@ -472,8 +601,8 @@ SpriteMask:
   m_BackSortingLayerID: 0
   m_FrontSortingLayer: 0
   m_BackSortingLayer: 0
-  m_FrontSortingOrder: 7
-  m_BackSortingOrder: 5
+  m_FrontSortingOrder: 8
+  m_BackSortingOrder: 6
   m_IsCustomRangeActive: 1
   m_SpriteSortPoint: 0
 --- !u!1 &393893539
@@ -1192,7 +1321,7 @@ Transform:
   m_GameObject: {fileID: 1039494471}
   serializedVersion: 2
   m_LocalRotation: {x: -0, y: -0, z: -0.60871136, w: 0.7933918}
-  m_LocalPosition: {x: 7.79434, y: -15.830344, z: 0}
+  m_LocalPosition: {x: 2.5730853, y: -1.709085, z: 0}
   m_LocalScale: {x: 1.0198647, y: 1.0198647, z: 1.0198646}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -1238,7 +1367,7 @@ SpriteRenderer:
   m_LightmapParameters: {fileID: 0}
   m_SortingLayerID: 0
   m_SortingLayer: 0
-  m_SortingOrder: 8
+  m_SortingOrder: 9
   m_Sprite: {fileID: -6858866360566844191, guid: 23aaf05af93c26e4280a846cd3b7ef31, type: 3}
   m_Color: {r: 1, g: 1, b: 1, a: 1}
   m_FlipX: 0
@@ -1432,9 +1561,9 @@ Transform:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1354251304}
   serializedVersion: 2
-  m_LocalRotation: {x: -0, y: -0, z: -0.60871106, w: 0.793392}
-  m_LocalPosition: {x: 7.7657557, y: -15.822169, z: 0}
-  m_LocalScale: {x: 1.0198647, y: 1.0198647, z: 1.0198646}
+  m_LocalRotation: {x: 0, y: 0, z: -0.59757644, w: 0.801812}
+  m_LocalPosition: {x: 2.5576174, y: -1.797182, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
   m_Father: {fileID: 96631586}
@@ -1486,8 +1615,8 @@ SpriteMask:
   m_BackSortingLayerID: 0
   m_FrontSortingLayer: 0
   m_BackSortingLayer: 0
-  m_FrontSortingOrder: 9
-  m_BackSortingOrder: 7
+  m_FrontSortingOrder: 10
+  m_BackSortingOrder: 8
   m_IsCustomRangeActive: 1
   m_SpriteSortPoint: 0
 --- !u!1 &1363295171
@@ -1724,6 +1853,9 @@ PrefabInstance:
     - targetCorrespondingSourceObject: {fileID: -8653719598885068355, guid: 23bfcbb72e71f4b41aae48372d88eb8e, type: 3}
       insertIndex: -1
       addedObject: {fileID: 1369913049}
+    - targetCorrespondingSourceObject: {fileID: -8653719598885068355, guid: 23bfcbb72e71f4b41aae48372d88eb8e, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 1369913051}
     - targetCorrespondingSourceObject: {fileID: -2772588540055107469, guid: 23bfcbb72e71f4b41aae48372d88eb8e, type: 3}
       insertIndex: -1
       addedObject: {fileID: 1369913047}
@@ -1902,6 +2034,18 @@ Animator:
   m_AllowConstantClipSamplingOptimization: 1
   m_KeepAnimatorStateOnDisable: 0
   m_WriteDefaultValuesOnDisable: 0
+--- !u!210 &1369913051
+SortingGroup:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1369913048}
+  m_Enabled: 1
+  m_SortingLayerID: 0
+  m_SortingLayer: 0
+  m_SortingOrder: 0
+  m_SortAtRoot: 0
 --- !u!1 &1986148908
 GameObject:
   m_ObjectHideFlags: 0
