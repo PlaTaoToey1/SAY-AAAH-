@@ -12,6 +12,8 @@ public sealed class ExtractionCueArt : MonoBehaviour
     [SerializeField, Min(0f)] private float spinTurns = 1.25f;
     [SerializeField, Min(1f)] private float checkStartScale = 1.80f;
     [SerializeField, Range(0.1f, LeadBeats)] private float checkShrinkBeats = 0.65f;
+    [SerializeField] private AudioClip chargeSound;
+    [SerializeField, Range(0f, 1f)] private float chargeVolume = 0.75f;
 
     private sealed class Artwork
     {
@@ -28,12 +30,14 @@ public sealed class ExtractionCueArt : MonoBehaviour
         public Artwork Check;
         public Vector3 Spawn;
         public bool Spawned;
+        public bool ChargePlayed;
     }
 
     private RectTransform viewport;
     private Marker[] markers;
 
-    public void Draw(double beat, double firstHit, double spacing, int count, double hitTolerance)
+    public void Draw(double beat, double firstHit, double spacing, int count, double hitTolerance,
+        AudioSource effectsAudio)
     {
         if (markers == null)
             Build(count);
@@ -67,6 +71,12 @@ public sealed class ExtractionCueArt : MonoBehaviour
             Pose(marker.Point, pointPosition, marker.Point.Rotation * spin, marker.Point.Scale, fade);
             Vector3 checkOffset = marker.Check.Position - marker.Point.Position;
             float remaining = (float)(hit - beat);
+            if (!marker.ChargePlayed && remaining <= checkShrinkBeats && remaining >= 0f)
+            {
+                marker.ChargePlayed = true;
+                if (effectsAudio != null && chargeSound != null)
+                    effectsAudio.PlayOneShot(chargeSound, chargeVolume);
+            }
             float checkPhase = Mathf.Clamp01(1f - remaining / checkShrinkBeats);
             float checkSize = Mathf.Lerp(checkStartScale, 1f, checkPhase * checkPhase);
             Vector3 checkScale = marker.Check.Scale * checkSize;
@@ -84,6 +94,7 @@ public sealed class ExtractionCueArt : MonoBehaviour
         {
             SetVisible(marker, false);
             marker.Spawned = false;
+            marker.ChargePlayed = false;
         }
     }
 

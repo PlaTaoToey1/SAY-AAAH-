@@ -1114,7 +1114,7 @@ public sealed class ToothTreatment : MonoBehaviour
                 extractionPanelRestScale.y * scale, extractionPanelRestScale.z);
             if (sinceResult < 0.0)
                 extractionCueArt.Draw(extractionElapsedBeats, ExtractionResponseBeat, ExtractionTapSpacing,
-                    ExtractionTapCount, ExtractionTapTolerance);
+                    ExtractionTapCount, ExtractionTapTolerance, focusedLane.CueAudio);
             else
                 extractionCueArt.Hide();
         }
