@@ -824,7 +824,9 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: a74a447f424143e9b7fd0f3be9880698, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  weight: 1
+  columns: 4
+  rows: 4
+  weight: 0
   negativePose:
   - {x: 0, y: 0}
   - {x: 0, y: 0}
@@ -1228,6 +1230,8 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: a74a447f424143e9b7fd0f3be9880698, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
+  columns: 4
+  rows: 4
   weight: 1
   negativePose:
   - {x: 0, y: 0}
@@ -1283,7 +1287,9 @@ MonoBehaviour:
   warpPose: 0
   poseBanks:
   - poses:
-    - points:
+    - columns: 0
+      rows: 0
+      points:
       - {x: 0, y: 0}
       - {x: 0, y: 0}
       - {x: 0, y: 0}
@@ -1300,7 +1306,9 @@ MonoBehaviour:
       - {x: 0, y: 0}
       - {x: 0, y: 0}
       - {x: 0, y: 0}
-    - points:
+    - columns: 0
+      rows: 0
+      points:
       - {x: -0.00016743052, y: 0.00021536688}
       - {x: -0.015305811, y: -0.008408324}
       - {x: -0.0044753337, y: -0.024759676}

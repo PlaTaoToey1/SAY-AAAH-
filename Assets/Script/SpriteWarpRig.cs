@@ -1,9 +1,9 @@
 using System.Collections.Generic;
-using Unity.Collections;
 using UnityEngine;
 using UnityEngine.U2D;
 using UnityEngine.U2D.Animation;
 using UnityEngine.Rendering;
+using UnityEngine.Experimental.Rendering;
 
 [ExecuteAlways, DisallowMultipleComponent, RequireComponent(typeof(SpriteRenderer))]
 [AddComponentMenu("2D/2D Warp Rig")]
@@ -11,6 +11,12 @@ public sealed class SpriteWarpRig : MonoBehaviour
 {
     public const int CageSize = 4;
     private const int GridSize = 19;
+    public const int MaxCageSize = 12;
+    [SerializeField, HideInInspector] private int columns = CageSize;
+    [SerializeField, HideInInspector] private int rows = CageSize;
+    public int Columns => columns;
+    public int Rows => rows;
+    public int PointCount => columns * rows;
 
     [SerializeField, Range(-1f, 1f)] private float weight;
     [SerializeField, HideInInspector] private Vector2[] negativePose = new Vector2[CageSize * CageSize];
@@ -64,7 +70,19 @@ public sealed class SpriteWarpRig : MonoBehaviour
     [System.Serializable]
     public sealed class CagePose
     {
-        public Vector2[] points = new Vector2[CageSize * CageSize];
+        public int columns = CageSize;
+        public int rows = CageSize;
+        public Vector2[] points;
+
+        public CagePose(int columns = CageSize, int rows = CageSize)
+        {
+            this.columns = columns;
+            this.rows = rows;
+            points = new Vector2[columns * rows];
+        }
+
+        public Vector2 Sample(Vector2 uv) => SamplePose(points,
+            columns >= 2 ? columns : CageSize, rows >= 2 ? rows : CageSize, uv);
     }
 
     [System.Serializable]
@@ -78,7 +96,8 @@ public sealed class SpriteWarpRig : MonoBehaviour
 
     public List<PoseBank> PoseBanks => poseBanks;
 
-    private readonly Vector2[] combinedPose = new Vector2[CageSize * CageSize];
+    private Vector2[] combinedPose;
+    private readonly Vector2[] legacyOffsets = new Vector2[CageSize * CageSize];
 
     private SpriteRenderer source;
     private SpriteSkin skin;
@@ -87,13 +106,15 @@ public sealed class SpriteWarpRig : MonoBehaviour
     private SpriteMask warpedMask;
     private SpriteMask hiddenMask;
     private Sprite maskSprite;
-    private Vector2[] maskPoints;
-    private Vector2[] maskUV;
-    private ushort[] maskTriangles;
+    private Texture2D maskTexture;
+    private RenderTexture maskTarget;
+    private CommandBuffer maskCommands;
+    private const int MaskResolution = 512;
     private MeshRenderer output;
     private Mesh mesh;
     private MaterialPropertyBlock properties;
     private Vector3[] vertices;
+    private readonly Vector2[] gridOffsets = new Vector2[GridSize * GridSize];
     private Color32[] colors;
     private Sprite meshSprite;
     private bool hidingSource;
@@ -148,11 +169,38 @@ public sealed class SpriteWarpRig : MonoBehaviour
     public void SetOffset(int index, bool positive, Vector2 offset) =>
         (positive ? positivePose : negativePose)[index] = offset;
 
+    public void ResizeCage(int newColumns, int newRows)
+    {
+        newColumns = Mathf.Clamp(newColumns, 2, MaxCageSize);
+        newRows = Mathf.Clamp(newRows, 2, MaxCageSize);
+        if (newColumns == columns && newRows == rows) return;
+        negativePose = ResampleCage(negativePose, newColumns, newRows);
+        positivePose = ResampleCage(positivePose, newColumns, newRows);
+        columns = newColumns;
+        rows = newRows;
+        Refresh();
+    }
+
+    private Vector2[] ResampleCage(Vector2[] pose, int newColumns, int newRows)
+    {
+        var result = new Vector2[newColumns * newRows];
+        for (int i = 0; i < result.Length; i++)
+            result[i] = SamplePose(pose, columns, rows, CageUV(i, newColumns, newRows));
+        return result;
+    }
+
     public Vector2 GetAnimatedOffset(int index) =>
         GetBaseAnimatedOffset(index) + EvaluatePose(warpPose, index);
 
-    public Vector2 GetBaseAnimatedOffset(int index) =>
-        keyedCage.GetOffset(index) + GetPoseContribution(index);
+    public Vector2 GetBaseAnimatedOffset(int index)
+    {
+        if (columns == CageSize && rows == CageSize)
+            return keyedCage.GetOffset(index) + GetPoseContribution(index);
+
+        for (int i = 0; i < legacyOffsets.Length; i++) legacyOffsets[i] = keyedCage.GetOffset(i);
+        return SamplePose(legacyOffsets, CageSize, CageSize, CageUV(index, columns, rows)) +
+            GetPoseContribution(index);
+    }
 
     public Vector2 EvaluatePose(float value, int point)
     {
@@ -166,7 +214,8 @@ public sealed class SpriteWarpRig : MonoBehaviour
         float position = Mathf.Clamp(value % PoseBankSize, 0f, poses.Count - 1);
         int first = Mathf.FloorToInt(position);
         int second = Mathf.Min(first + 1, poses.Count - 1);
-        return Vector2.LerpUnclamped(poses[first].points[point], poses[second].points[point], position - first);
+        var uv = CageUV(point, columns, rows);
+        return Vector2.LerpUnclamped(poses[first].Sample(uv), poses[second].Sample(uv), position - first);
     }
 
     public Vector2 GetPoseContribution(int index) =>
@@ -174,7 +223,7 @@ public sealed class SpriteWarpRig : MonoBehaviour
 
     public Vector2 GetRestPoint(int index)
     {
-        var uv = new Vector2(index % CageSize, index / CageSize) / (CageSize - 1f);
+        var uv = CageUV(index, columns, rows);
         return ToSpritePoint(source.sprite, uv);
     }
 
@@ -200,6 +249,7 @@ public sealed class SpriteWarpRig : MonoBehaviour
             return;
         }
 
+        if (combinedPose == null || combinedPose.Length != PointCount) combinedPose = new Vector2[PointCount];
         bool hasDeformation = false;
         for (int i = 0; i < combinedPose.Length; i++)
         {
@@ -217,19 +267,20 @@ public sealed class SpriteWarpRig : MonoBehaviour
         var sprite = source.sprite;
         if (meshSprite != sprite) BuildGrid(sprite);
 
-        for (int y = 0; y < GridSize; y++)
+        var step = sprite.rect.size / (sprite.pixelsPerUnit * (GridSize - 1f));
+        for (int i = 0; i < gridOffsets.Length; i++)
+            gridOffsets[i] = SamplePose(combinedPose, columns, rows, GridUV(i));
+
+        // Keep the eye stencil and the visible mesh on the same, consistently wound grid.
+        float amount = linkedMask ? FindUnfoldedAmount(step) : 1f;
+        for (int i = 0; i < vertices.Length; i++)
         {
-            for (int x = 0; x < GridSize; x++)
-            {
-                var uv = new Vector2(x, y) / (GridSize - 1f);
-                var point = ToSpritePoint(sprite, uv) + SamplePose(combinedPose, uv);
-                vertices[y * GridSize + x] = spriteMatrix.MultiplyPoint3x4(point);
-            }
+            var point = ToSpritePoint(sprite, GridUV(i)) + gridOffsets[i] * amount;
+            vertices[i] = spriteMatrix.MultiplyPoint3x4(point);
         }
 
         mesh.vertices = vertices;
         mesh.RecalculateBounds();
-        RefreshMask(sprite);
         Color32 tint = source.color;
         if (!lastTint.Equals(tint))
         {
@@ -247,6 +298,7 @@ public sealed class SpriteWarpRig : MonoBehaviour
         properties.SetVector("_Flip", Vector4.one);
         properties.SetColor("_RendererColor", Color.white);
         output.SetPropertyBlock(properties);
+        RefreshMask();
         output.enabled = true;
         source.forceRenderingOff = true;
         hidingSource = true;
@@ -279,56 +331,71 @@ public sealed class SpriteWarpRig : MonoBehaviour
         hiddenMask = null;
     }
 
-    private void RefreshMask(Sprite sprite)
+    private void RefreshMask()
     {
         if (hiddenMask && hiddenMask != linkedMask)
         {
             hiddenMask.forceRenderingOff = false;
             hiddenMask = null;
         }
-        if (!linkedMask || !linkedMask.enabled || !linkedMask.gameObject.activeInHierarchy || (linkedMask.forceRenderingOff && !hiddenMask))
+        if (!linkedMask || !linkedMask.enabled || !linkedMask.gameObject.activeInHierarchy ||
+            (linkedMask.forceRenderingOff && !hiddenMask))
         {
             ReleaseMask();
             return;
         }
-        if (!warpedMask || warpedMask.transform.parent != linkedMask.transform ||
-            maskSprite.texture != sprite.texture || maskSprite.rect != sprite.rect || maskSprite.pivot != sprite.pivot)
+
+        if (!warpedMask)
         {
-            ReleaseMask();
             var preview = new GameObject("Warped Sprite Mask", typeof(SpriteMask));
             preview.hideFlags = HideFlags.HideAndDontSave;
-            preview.transform.SetParent(linkedMask.transform, false);
+            preview.transform.SetParent(transform, false);
             warpedMask = preview.GetComponent<SpriteMask>();
-            maskSprite = Sprite.Create(sprite.texture, sprite.rect, sprite.pivot / sprite.rect.size,
-                sprite.pixelsPerUnit, 0, SpriteMeshType.FullRect);
+            var format = GraphicsFormat.R8G8B8A8_UNorm;
+            maskTarget = new RenderTexture(MaskResolution, MaskResolution, 0, format)
+            {
+                hideFlags = HideFlags.HideAndDontSave
+            };
+            maskTexture = new Texture2D(MaskResolution, MaskResolution, format, TextureCreationFlags.None)
+            {
+                hideFlags = HideFlags.HideAndDontSave,
+                filterMode = FilterMode.Bilinear,
+                wrapMode = TextureWrapMode.Clamp
+            };
+            maskSprite = Sprite.Create(maskTexture, new Rect(0, 0, MaskResolution, MaskResolution),
+                new Vector2(0.5f, 0.5f), MaskResolution, 0, SpriteMeshType.FullRect);
             maskSprite.hideFlags = HideFlags.HideAndDontSave;
-            maskPoints = new Vector2[GridSize * GridSize];
-            maskTriangles = System.Array.ConvertAll(mesh.GetTriangles(0), index => (ushort)index);
-            for (int i = 0; i < maskPoints.Length; i++)
-                maskPoints[i] = GridUV(i) * sprite.rect.size;
-            maskSprite.OverrideGeometry(maskPoints, maskTriangles);
-            maskUV = maskSprite.uv;
+            warpedMask.sprite = maskSprite;
+            maskCommands = new CommandBuffer { name = "Rasterize Warp Mask" };
         }
 
-        var min = new Vector2(float.PositiveInfinity, float.PositiveInfinity);
-        var max = new Vector2(float.NegativeInfinity, float.NegativeInfinity);
-        for (int i = 0; i < maskPoints.Length; i++)
+        // Render the visible mesh into a rectangular alpha mask with the same UVs and triangles.
+        var bounds = mesh.bounds;
+        var padding = Vector2.Max((Vector2)bounds.size / (MaskResolution - 2f), Vector2.one * 0.00001f);
+        var min = (Vector2)bounds.min - padding;
+        var max = (Vector2)bounds.max + padding;
+        var size = max - min;
+        warpedMask.transform.localPosition = new Vector3(bounds.center.x, bounds.center.y, bounds.center.z);
+        warpedMask.transform.localScale = new Vector3(size.x, size.y, 1f);
+
+        maskCommands.Clear();
+        maskCommands.SetRenderTarget(maskTarget);
+        maskCommands.ClearRenderTarget(false, true, Color.clear);
+        var projection = Matrix4x4.Ortho(min.x, max.x, min.y, max.y, -100f, 100f);
+        maskCommands.SetViewProjectionMatrices(Matrix4x4.identity, projection);
+        maskCommands.DrawMesh(mesh, Matrix4x4.identity, source.sharedMaterial, 0, 0, properties);
+        bool canCopy = (SystemInfo.copyTextureSupport & CopyTextureSupport.RTToTexture) != 0;
+        if (canCopy) maskCommands.CopyTexture(maskTarget, maskTexture);
+        Graphics.ExecuteCommandBuffer(maskCommands);
+        if (!canCopy)
         {
-            var uv = GridUV(i);
-            maskPoints[i] = uv * sprite.rect.size + SamplePose(combinedPose, uv) * sprite.pixelsPerUnit;
-            min = Vector2.Min(min, maskPoints[i]);
-            max = Vector2.Max(max, maskPoints[i]);
+            var previous = RenderTexture.active;
+            RenderTexture.active = maskTarget;
+            maskTexture.ReadPixels(new Rect(0, 0, MaskResolution, MaskResolution), 0, 0, false);
+            maskTexture.Apply(false);
+            RenderTexture.active = previous;
         }
-        var shift = (min + max - sprite.rect.size) * 0.5f;
-        for (int i = 0; i < maskPoints.Length; i++)
-            maskPoints[i] -= shift;
 
-        warpedMask.transform.localPosition = shift / sprite.pixelsPerUnit;
-        maskSprite.OverrideGeometry(maskPoints, maskTriangles);
-        using (var uvs = new NativeArray<Vector2>(maskUV, Allocator.Temp))
-            maskSprite.SetVertexAttribute(VertexAttribute.TexCoord0, uvs);
-
-        warpedMask.sprite = maskSprite;
         warpedMask.sharedMaterial = linkedMask.sharedMaterial;
         warpedMask.alphaCutoff = linkedMask.alphaCutoff;
         warpedMask.isCustomRangeActive = linkedMask.isCustomRangeActive;
@@ -343,6 +410,44 @@ public sealed class SpriteWarpRig : MonoBehaviour
         hiddenMask = linkedMask;
     }
 
+    private float FindUnfoldedAmount(Vector2 step)
+    {
+        if (HasUnfoldedGrid(step, 1f)) return 1f;
+
+        float low = 0f;
+        float high = 1f;
+        for (int i = 0; i < 12; i++)
+        {
+            float middle = (low + high) * 0.5f;
+            if (HasUnfoldedGrid(step, middle)) low = middle;
+            else high = middle;
+        }
+        return low;
+    }
+
+    private bool HasUnfoldedGrid(Vector2 step, float amount)
+    {
+        float minimumArea = step.x * step.y * 0.04f;
+        var horizontal = new Vector2(step.x, 0f);
+        var vertical = new Vector2(0f, step.y);
+        for (int y = 0; y < GridSize - 1; y++)
+        {
+            for (int x = 0; x < GridSize - 1; x++)
+            {
+                int i = y * GridSize + x;
+                var bottom = horizontal + (gridOffsets[i + 1] - gridOffsets[i]) * amount;
+                var left = vertical + (gridOffsets[i + GridSize] - gridOffsets[i]) * amount;
+                var top = horizontal + (gridOffsets[i + GridSize + 1] - gridOffsets[i + GridSize]) * amount;
+                var right = vertical + (gridOffsets[i + GridSize + 1] - gridOffsets[i + 1]) * amount;
+                if (Cross(bottom, left) < minimumArea || Cross(top, right) < minimumArea)
+                    return false;
+            }
+        }
+        return true;
+    }
+
+    private static float Cross(Vector2 a, Vector2 b) => a.x * b.y - a.y * b.x;
+
     private static Vector2 GridUV(int index) =>
         new Vector2(index % GridSize, index / GridSize) / (GridSize - 1f);
 
@@ -356,8 +461,14 @@ public sealed class SpriteWarpRig : MonoBehaviour
             Release(warpedMask.gameObject);
         }
         if (maskSprite) Release(maskSprite);
+        if (maskTexture) Release(maskTexture);
+        if (maskTarget) Release(maskTarget);
+        maskCommands?.Release();
         warpedMask = null;
         maskSprite = null;
+        maskTexture = null;
+        maskTarget = null;
+        maskCommands = null;
     }
 
     private void CreateOutput()
@@ -414,25 +525,28 @@ public sealed class SpriteWarpRig : MonoBehaviour
     private static Vector2 ToSpritePoint(Sprite sprite, Vector2 uv) =>
         (sprite.rect.size * uv - sprite.pivot) / sprite.pixelsPerUnit;
 
-    private static Vector2 SamplePose(Vector2[] pose, Vector2 uv)
+    private static Vector2 CageUV(int index, int width, int height) =>
+        new Vector2((index % width) / (width - 1f), (index / width) / (height - 1f));
+
+    private static Vector2 SamplePose(Vector2[] pose, int width, int height, Vector2 uv)
     {
-        var cell = uv * (CageSize - 1);
-        int x = Mathf.Min((int)cell.x, CageSize - 2);
-        int y = Mathf.Min((int)cell.y, CageSize - 2);
+        var cell = uv * new Vector2(width - 1f, height - 1f);
+        int x = Mathf.Min((int)cell.x, width - 2);
+        int y = Mathf.Min((int)cell.y, height - 2);
         float tx = cell.x - x;
         return Spline(
-            SampleRow(pose, x, Mathf.Max(0, y - 1), tx),
-            SampleRow(pose, x, y, tx),
-            SampleRow(pose, x, y + 1, tx),
-            SampleRow(pose, x, Mathf.Min(CageSize - 1, y + 2), tx),
+            SampleRow(pose, width, x, Mathf.Max(0, y - 1), tx),
+            SampleRow(pose, width, x, y, tx),
+            SampleRow(pose, width, x, y + 1, tx),
+            SampleRow(pose, width, x, Mathf.Min(height - 1, y + 2), tx),
             cell.y - y);
     }
 
-    private static Vector2 SampleRow(Vector2[] pose, int x, int y, float t)
+    private static Vector2 SampleRow(Vector2[] pose, int width, int x, int y, float t)
     {
-        int row = y * CageSize;
+        int row = y * width;
         return Spline(pose[row + Mathf.Max(0, x - 1)], pose[row + x],
-            pose[row + x + 1], pose[row + Mathf.Min(CageSize - 1, x + 2)], t);
+            pose[row + x + 1], pose[row + Mathf.Min(width - 1, x + 2)], t);
     }
 
     private static Vector2 Spline(Vector2 a, Vector2 b, Vector2 c, Vector2 d, float t) =>

@@ -34,7 +34,7 @@ internal static class SpriteWarpPoseRecording
     internal static void Record(SpriteWarpRig rig, AnimationWindow window, EditorCurveBinding binding,
         int pointIndex, Vector2 newOffset)
     {
-        var offsets = new Vector2?[SpriteWarpRig.CageSize * SpriteWarpRig.CageSize];
+        var offsets = new Vector2?[rig.PointCount];
         offsets[pointIndex] = newOffset;
         Record(rig, window, binding, offsets);
     }
@@ -65,7 +65,7 @@ internal static class SpriteWarpPoseRecording
             frames.Add(key.time, CapturePose(rig, key.value));
 
         if (frames.Count == 0 && time > 0f)
-            frames.Add(0f, new SpriteWarpRig.CagePose());
+            frames.Add(0f, new SpriteWarpRig.CagePose(rig.Columns, rig.Rows));
         frames[existing < 0 ? time : keys[existing].time] = pose;
 
         Undo.RecordObjects(new Object[] { rig, clip }, "Record Warp Pose");
@@ -106,7 +106,7 @@ internal static class SpriteWarpPoseRecording
 
     private static SpriteWarpRig.CagePose CapturePose(SpriteWarpRig rig, float value)
     {
-        var pose = new SpriteWarpRig.CagePose();
+        var pose = new SpriteWarpRig.CagePose(rig.Columns, rig.Rows);
         for (int i = 0; i < pose.points.Length; i++)
             pose.points[i] = rig.EvaluatePose(value, i);
         return pose;

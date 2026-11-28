@@ -49,6 +49,20 @@ public sealed class SpriteWarpRigEditor : Editor
             return;
         }
 
+        using (new EditorGUI.DisabledScope(AnimationMode.InAnimationMode()))
+        {
+            EditorGUI.BeginChangeCheck();
+            int columns = EditorGUILayout.DelayedIntField("Horizontal Points", rig.Columns);
+            int rows = EditorGUILayout.DelayedIntField("Vertical Points", rig.Rows);
+            if (EditorGUI.EndChangeCheck())
+            {
+                Undo.RecordObject(rig, "Resize Warp Cage");
+                rig.ResizeCage(columns, rows);
+                SaveCage(rig);
+                serializedObject.Update();
+            }
+        }
+
         EditorGUI.BeginChangeCheck();
         useBrush = GUILayout.Toolbar(useBrush ? 1 : 0, new[] { "Point Handles", "Liquify Brush" }) == 1;
         if (useBrush)
@@ -60,7 +74,9 @@ public sealed class SpriteWarpRigEditor : Editor
 
         if (AnimationMode.InAnimationMode())
         {
-            recordPoints = EditorGUILayout.ToggleLeft("Record Individual Points (Legacy)", recordPoints);
+            bool legacyGrid = rig.Columns == SpriteWarpRig.CageSize && rig.Rows == SpriteWarpRig.CageSize;
+            using (new EditorGUI.DisabledScope(!legacyGrid))
+                recordPoints = EditorGUILayout.ToggleLeft("Record Individual Points (Legacy)", legacyGrid && recordPoints);
             var window = GetRecordingWindow();
             if (recordPoints)
                 EditorGUILayout.HelpBox("Drag in Scene View while recording to key individual points.", MessageType.Info);
@@ -94,7 +110,7 @@ public sealed class SpriteWarpRigEditor : Editor
             if (GUILayout.Button("Reset Selected Pose"))
             {
                 Undo.RecordObject(rig, "Reset Warp Pose");
-                for (int i = 0; i < SpriteWarpRig.CageSize * SpriteWarpRig.CageSize; i++)
+                for (int i = 0; i < rig.PointCount; i++)
                     rig.SetOffset(i, positive, Vector2.zero);
                 SaveCage(rig);
             }
@@ -106,9 +122,9 @@ public sealed class SpriteWarpRigEditor : Editor
         var rig = (SpriteWarpRig)target;
         bool previewing = AnimationMode.InAnimationMode();
         var window = GetRecordingWindow();
-        bool recordingPoints = window && recordPoints;
+        bool recordingPoints = window && recordPoints && rig.Columns == SpriteWarpRig.CageSize && rig.Rows == SpriteWarpRig.CageSize;
         EditorCurveBinding binding = default;
-        bool recordingPose = !recordPoints && SpriteWarpPoseRecording.TryGetBinding(rig, window, out binding);
+        bool recordingPose = !recordingPoints && SpriteWarpPoseRecording.TryGetBinding(rig, window, out binding);
         bool recording = recordingPoints || recordingPose;
         bool editingPose = !previewing && editCage;
         if ((!editingPose && !recording) || rig.GetSetupIssue() != null || !rig.TryGetWorldMatrix(out var matrix))
@@ -127,8 +143,8 @@ public sealed class SpriteWarpRigEditor : Editor
 
         using (new Handles.DrawingScope(new Color(0.35f, 0.9f, 1f)))
         {
-            const int size = SpriteWarpRig.CageSize;
-            for (int y = 0; y < size; y++)
+            int size = rig.Columns;
+            for (int y = 0; y < rig.Rows; y++)
             {
                 for (int x = 0; x < size; x++)
                 {
@@ -169,7 +185,7 @@ public sealed class SpriteWarpRigEditor : Editor
     {
         var input = Event.current;
         int control = GUIUtility.GetControlID("SpriteWarpLiquify".GetHashCode(), FocusType.Passive);
-        var localSize = rig.GetRestPoint(SpriteWarpRig.CageSize * SpriteWarpRig.CageSize - 1) - rig.GetRestPoint(0);
+        var localSize = rig.GetRestPoint(rig.PointCount - 1) - rig.GetRestPoint(0);
         float radius = Mathf.Max(localSize.x, localSize.y) * brushRadius;
         var plane = new Plane(matrix.MultiplyPoint3x4(Vector3.zero),
             matrix.MultiplyPoint3x4(Vector3.right), matrix.MultiplyPoint3x4(Vector3.up));
@@ -185,7 +201,7 @@ public sealed class SpriteWarpRigEditor : Editor
         if (input.alt || !plane.Raycast(ray, out float distance)) return;
 
         var center = (Vector2)matrix.inverse.MultiplyPoint3x4(ray.GetPoint(distance));
-        var offsets = new Vector2[SpriteWarpRig.CageSize * SpriteWarpRig.CageSize];
+        var offsets = new Vector2[rig.PointCount];
         var min = new Vector2(float.PositiveInfinity, float.PositiveInfinity);
         var max = new Vector2(float.NegativeInfinity, float.NegativeInfinity);
         for (int i = 0; i < offsets.Length; i++)
@@ -206,7 +222,7 @@ public sealed class SpriteWarpRigEditor : Editor
             using (new Handles.DrawingScope(new Color(0.35f, 0.9f, 1f), matrix))
             {
                 Handles.DrawWireDisc(center, Vector3.forward, radius);
-                const int size = SpriteWarpRig.CageSize;
+                int size = rig.Columns;
                 for (int i = 0; i < offsets.Length; i++)
                 {
                     var point = rig.GetRestPoint(i) + offsets[i];
