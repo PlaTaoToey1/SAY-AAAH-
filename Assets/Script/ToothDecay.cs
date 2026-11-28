@@ -3,6 +3,11 @@ using UnityEngine;
 [RequireComponent(typeof(BoxCollider), typeof(SpriteRenderer))]
 public sealed class ToothDecay : MonoBehaviour
 {
+    [SerializeField, Range(1, 10), InspectorName("เลขรูปฟัน")]
+    private int spriteNumber = 1;
+
+    [SerializeField] private ToothSpriteCatalog spriteCatalog;
+
     [SerializeField, InspectorName("ต้องรักษา (ฟันผุ)")]
     private bool needsTreatment;
 
@@ -12,7 +17,7 @@ public sealed class ToothDecay : MonoBehaviour
     [SerializeField, InspectorName("ฟันถอน (กด 1 + 3 ครั้ง)")]
     private bool extraction;
 
-    public bool NeedsTreatment => !IsRemoved && (needsTreatment || IsFocused) && isActiveAndEnabled;
+    public bool NeedsTreatment => !IsRemoved && !treated && (needsTreatment || IsFocused) && isActiveAndEnabled;
     public bool IsSustain => sustain;
     public bool IsExtraction => extraction;
     public bool IsFocused => sustain || extraction;
@@ -31,6 +36,7 @@ public sealed class ToothDecay : MonoBehaviour
     public Bounds HitBounds => GetComponent<BoxCollider>().bounds;
     public Vector3 RestCenter => transform.parent.TransformPoint(restPosition + restRotation * toothPivot);
 
+    private bool treated;
     private SpriteRenderer toothRenderer;
     private SpriteRenderer glint;
     private Vector3 restPosition;
@@ -45,6 +51,69 @@ public sealed class ToothDecay : MonoBehaviour
     private Vector3 toothPivot;
     private Color restColor;
     private int restSortingOrder;
+
+    public void ApplyConfiguredSprite()
+    {
+        if (IsRemoved)
+            return;
+
+        ToothSpriteCatalog.Condition condition = ToothSpriteCatalog.Condition.Normal;
+        if (!treated)
+        {
+            if (extraction)
+                condition = ToothSpriteCatalog.Condition.Extraction;
+            else if (sustain)
+                condition = ToothSpriteCatalog.Condition.Sustain;
+            else if (needsTreatment)
+                condition = ToothSpriteCatalog.Condition.Treatment;
+        }
+
+        if (spriteCatalog != null && spriteCatalog.TryGet(spriteNumber, condition, out ToothSpriteCatalog.Artwork artwork))
+            ApplyArtwork(artwork);
+    }
+
+    public void MarkTreated()
+    {
+        ClearWarning();
+        treated = true;
+        ApplyConfiguredSprite();
+    }
+
+    private void ApplyArtwork(ToothSpriteCatalog.Artwork artwork)
+    {
+        SpriteRenderer renderer = GetComponent<SpriteRenderer>();
+        BoxCollider box = GetComponent<BoxCollider>();
+        Vector3 center = new Vector3(
+            renderer.flipX ? -artwork.Center.x : artwork.Center.x,
+            renderer.flipY ? -artwork.Center.y : artwork.Center.y, box.center.z);
+        Vector3 size = new Vector3(artwork.Size.x, artwork.Size.y, box.size.z);
+        if (renderer.sprite == artwork.Sprite && box.center == center && box.size == size)
+            return;
+
+        // Keep the visible outline centered at the same place on the wheel.
+        Vector3 oldScale = transform.localScale;
+        Vector3 oldPivot = Vector3.Scale(box.center, oldScale);
+        Vector3 newScale = new Vector3(oldScale.x * box.size.x / size.x,
+            oldScale.y * box.size.y / size.y, oldScale.z);
+        Vector3 newPivot = Vector3.Scale(center, newScale);
+        renderer.sprite = artwork.Sprite;
+        box.center = center;
+        box.size = size;
+        transform.localScale = newScale;
+
+        if (toothRenderer == null)
+        {
+            transform.localPosition += transform.localRotation * (oldPivot - newPivot);
+            return;
+        }
+
+        restPosition += restRotation * (oldPivot - newPivot);
+        toothPivot = newPivot;
+        rockOffset = restRotation * newPivot - transform.localRotation * newPivot;
+        if (glint != null)
+            glint.transform.localPosition = center + new Vector3(0.15f, 0.12f, 0f);
+        ApplyOffsets();
+    }
 
     public void Prepare(Sprite glintSprite)
     {
@@ -149,12 +218,15 @@ public sealed class ToothDecay : MonoBehaviour
 
     public void RestoreTooth()
     {
-        if (!IsRemoved)
-            return;
+        if (IsRemoved)
+        {
+            IsRemoved = false;
+            toothRenderer.enabled = restoreRenderer;
+            GetComponent<BoxCollider>().enabled = restoreCollider;
+        }
 
-        IsRemoved = false;
-        toothRenderer.enabled = restoreRenderer;
-        GetComponent<BoxCollider>().enabled = restoreCollider;
+        treated = false;
+        ApplyConfiguredSprite();
     }
 
     public void ClearWarning()

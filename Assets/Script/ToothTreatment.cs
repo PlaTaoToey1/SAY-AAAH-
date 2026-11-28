@@ -57,6 +57,18 @@ public sealed class ToothTreatment : MonoBehaviour
     [Header("Debug Canvas")]
     [SerializeField] private Canvas debugCanvas;
     [SerializeField] private TMP_Text scoreLabel;
+    [SerializeField] private ComboDisplay comboDisplay;
+    [SerializeField] private Image blood;
+    [SerializeField] private TMP_Text roundLostLabel;
+    [SerializeField, Min(0f)] private float bloodRecoveryDelay = 1f;
+    [SerializeField, Min(0.01f)] private float bloodRecoveryPerSecond = 0.10f;
+
+    private const float RestingBlood = 0.5f;
+    private const int MistakeLimit = 6;
+    private int consecutiveMistakes;
+    private float bloodLevel = RestingBlood;
+    private float bloodRecoveryRemaining;
+    public bool RoundLost => consecutiveMistakes >= MistakeLimit;
     [SerializeField] private TMP_Text upperGuideLabel;
     [SerializeField] private TMP_Text lowerGuideLabel;
     [SerializeField] private TMP_Text extractionStateLabel;
@@ -91,6 +103,7 @@ public sealed class ToothTreatment : MonoBehaviour
     [SerializeField] private AudioClip wrongBeatSound;
 
     public double Score { get; private set; }
+    public int Combo { get; private set; }
     public double UpperBeatOffset { get; private set; }
     public double LowerBeatOffset { get; private set; }
 
@@ -142,6 +155,9 @@ public sealed class ToothTreatment : MonoBehaviour
     private Lane focusedLane;
     private bool sustainEndPlayed;
     private bool sustainAttempted;
+    private bool sustainComboPending;
+    private bool sustainComboJudged;
+    private bool focusComboBroken;
     private bool extractionLoosened;
     private bool extractionFailed;
     private string extractionMissReason;
@@ -306,6 +322,8 @@ public sealed class ToothTreatment : MonoBehaviour
             if (!child.TryGetComponent(out ToothDecay tooth))
                 continue;
 
+            tooth.ApplyConfiguredSprite();
+
             BoxCollider box = child.GetComponent<BoxCollider>();
             Vector2 baseline = (Vector2)child.TransformPoint(box.center) - origin;
             if (baseline.magnitude <= Mathf.Abs(distance))
@@ -350,6 +368,12 @@ public sealed class ToothTreatment : MonoBehaviour
     public void ResetRound()
     {
         Score = 0;
+        consecutiveMistakes = 0;
+        bloodRecoveryRemaining = 0f;
+        SetBloodLevel(RestingBlood);
+        if (roundLostLabel != null)
+            roundLostLabel.gameObject.SetActive(false);
+        ResetCombo();
         ready = true;
         EndFocus();
         ResetLane(upper, UpperBeatOffset);
@@ -429,6 +453,9 @@ public sealed class ToothTreatment : MonoBehaviour
         focusedLane = lane;
         sustainEndPlayed = false;
         sustainAttempted = false;
+        sustainComboPending = false;
+        sustainComboJudged = false;
+        focusComboBroken = false;
         next.NextFocusBeat = startBeat + next.ToothCount;
         next.Warned = false;
         next.Tooth.Prepare(glintSprite);
@@ -498,6 +525,8 @@ public sealed class ToothTreatment : MonoBehaviour
     {
         Lane lane = focusedLane;
         HandleOtherLane(lane, upperProgress, lowerProgress, audioSource);
+        if (RoundLost)
+            return;
         if (focusedTarget.Tooth.IsExtraction)
         {
             AdvanceExtraction(lane, elapsedBeats, focusStartTime, beatsPerSecond, audioSource);
@@ -529,7 +558,19 @@ public sealed class ToothTreatment : MonoBehaviour
         else if (lane.Holding && released)
             FinishHold(lane, elapsedBeats, audioSource, true);
 
-        if (focusedTarget.Tooth != null)
+        if (elapsedBeats >= SustainBeats && sustainComboPending)
+        {
+            sustainComboPending = false;
+            if (!focusComboBroken)
+                AddCombo(2);
+        }
+        if (elapsedBeats >= SustainBeats + SustainReleaseGrace && !sustainComboJudged)
+        {
+            sustainComboJudged = true;
+            RecordMistake();
+        }
+
+        if (focusedTarget.Tooth != null && !focusedTarget.Treated)
             focusedTarget.Tooth.ShowSustain((float)Math.Min(elapsedBeats, SustainBeats), lane.Holding);
 
         lane.CurrentGuide = elapsedBeats < SustainBeats ? Guide.SustainHold : Guide.SustainRelease;
@@ -567,6 +608,8 @@ public sealed class ToothTreatment : MonoBehaviour
                 LoosenTooth(elapsedBeats, elapsedBeats, audioSource.volume);
             else if (elapsedBeats >= ExtractionEntryBeats)
             {
+                if (!extractionFailed)
+                    RecordMistake();
                 FailExtraction($"Press {key} on beat 1, 2 or 3");
                 lane.CurrentGuide = Guide.ExtractionMiss;
                 lane.LastScore = 0.0;
@@ -636,10 +679,12 @@ public sealed class ToothTreatment : MonoBehaviour
 
         extractionFailed = true;
         extractionMissReason = reason;
+        ResetCombo();
     }
 
     private void LoosenTooth(double elapsedBeats, double inputBeat, float volume)
     {
+        consecutiveMistakes = 0;
         extractionLoosened = true;
         extractionLoosenBeat = elapsedBeats;
         double entryBeat = Math.Min(ExtractionEntryBeats - 1.0, Math.Max(0.0, Math.Round(inputBeat)));
@@ -680,6 +725,7 @@ public sealed class ToothTreatment : MonoBehaviour
 
     private void HitExtractionTap(double elapsedBeats, double expectedBeat, float volume)
     {
+        consecutiveMistakes = 0;
         extractionHits++;
         if (Math.Abs(elapsedBeats - expectedBeat) <= PerfectGrace)
             extractionPerfectHits++;
@@ -697,6 +743,8 @@ public sealed class ToothTreatment : MonoBehaviour
 
         if (extractionHits == ExtractionTapCount)
         {
+            if (!extractionFailed && !focusComboBroken)
+                AddCombo(4);
             focusedTarget.Treated = true;
             focusedTarget.Tooth.RemoveTooth();
             PlayLaneSound(focusedLane, extractionPop, volume);
@@ -736,6 +784,31 @@ public sealed class ToothTreatment : MonoBehaviour
         focusedLane = null;
     }
 
+    public void SkipNotesDuringFocus(double upperProgress, double lowerProgress)
+    {
+        SkipUnavailableNotes(upper, upperProgress);
+        SkipUnavailableNotes(lower, lowerProgress);
+    }
+
+    private void SkipUnavailableNotes(Lane lane, double progress)
+    {
+        foreach (Target target in lane.Targets)
+        {
+            if (!target.Tooth.NeedsTreatment || target.Tooth.IsFocused || target.Treated)
+                continue;
+
+            double sinceEnd = progress - target.Start - Math.Min(target.Duration, holdBeats);
+            if (sinceEnd < 0.0)
+                continue;
+
+            target.Start += (Math.Floor(sinceEnd / target.ToothCount) + 1.0) * target.ToothCount;
+            target.Warned = false;
+            target.Started = false;
+            target.Ended = false;
+            target.Tooth.ClearWarning();
+        }
+    }
+
     public void FinishSong()
     {
         EndFocus();
@@ -747,7 +820,8 @@ public sealed class ToothTreatment : MonoBehaviour
     public void Advance(double upperProgress, double lowerProgress, AudioSource audioSource)
     {
         AdvanceLane(upper, upperBinding, upperProgress, audioSource);
-        AdvanceLane(lower, lowerBinding, lowerProgress, audioSource);
+        if (!RoundLost)
+            AdvanceLane(lower, lowerBinding, lowerProgress, audioSource);
     }
 
     private void AdvanceLane(Lane lane, KeyCode key, double progress, AudioSource audioSource)
@@ -825,6 +899,14 @@ public sealed class ToothTreatment : MonoBehaviour
             double fromEnd = fromStart - duration;
             if (fromEnd > ReleaseGuideBeats)
             {
+                if (lane.HeldTarget == target)
+                    ResetCombo();
+                else
+                {
+                    RecordMistake();
+                    if (RoundLost)
+                        return;
+                }
                 target.Start += Math.Ceiling((fromEnd - ReleaseGuideBeats) / target.ToothCount) * target.ToothCount;
                 target.Warned = false;
                 target.Started = false;
@@ -909,8 +991,42 @@ public sealed class ToothTreatment : MonoBehaviour
         UpdatePressFeedback(lane);
     }
 
+    private void SetBloodLevel(float level)
+    {
+        bloodLevel = Mathf.Clamp01(level);
+        if (blood != null)
+            blood.fillAmount = bloodLevel;
+    }
+
+    private void RecoverBlood(float deltaTime)
+    {
+        if (!ready || RoundLost || AudioListener.pause || bloodLevel <= RestingBlood)
+            return;
+
+        float recoveryTime = Mathf.Max(0f, deltaTime - bloodRecoveryRemaining);
+        bloodRecoveryRemaining = Mathf.Max(0f, bloodRecoveryRemaining - deltaTime);
+        SetBloodLevel(Mathf.MoveTowards(bloodLevel, RestingBlood, bloodRecoveryPerSecond * recoveryTime));
+    }
+
+    private void RecordMistake()
+    {
+        if (RoundLost)
+            return;
+
+        consecutiveMistakes++;
+        bloodRecoveryRemaining = bloodRecoveryDelay;
+        SetBloodLevel(RoundLost ? 1f : bloodLevel + (1f - RestingBlood) / MistakeLimit);
+        if (RoundLost && roundLostLabel != null)
+            roundLostLabel.gameObject.SetActive(true);
+
+        ResetCombo();
+        if (HasFocusedTooth)
+            focusComboBroken = true;
+    }
+
     private void StartWrongBeat(Lane lane, double progress, AudioSource audioSource)
     {
+        RecordMistake();
         ClearMissFeedback(lane);
         double closestDistance = double.PositiveInfinity;
         foreach (Target target in lane.Targets)
@@ -1017,6 +1133,7 @@ public sealed class ToothTreatment : MonoBehaviour
         if (target == null)
             return;
 
+        consecutiveMistakes = 0;
         if (!isSustain && pressSound != null)
             audioSource.PlayOneShot(pressSound, 0.45f);
         AudioClip loop = isSustain ? sustainLoop : holdSound;
@@ -1048,15 +1165,42 @@ public sealed class ToothTreatment : MonoBehaviour
             if (earned > 0)
             {
                 target.Treated = true;
-                target.Tooth.ClearWarning();
+                target.Tooth.MarkTreated();
                 Score += earned;
             }
+
+            bool completed = earned > 0.0 &&
+                Math.Abs(lane.PressedAt - lane.TargetStart) <= (isSustain ? SustainReleaseGrace : 0.25) &&
+                Math.Abs(releasedAt - targetEnd) <= (isSustain ? SustainReleaseGrace : ReleaseGuideBeats);
+            if (isSustain)
+            {
+                sustainComboJudged = true;
+                sustainComboPending = completed;
+            }
+            if (!completed)
+                ResetCombo();
+            else if (!isSustain)
+                AddCombo(1);
         }
 
         lane.LastScore = earned;
         CancelLane(lane);
         if (target != null && !isSustain && releaseSound != null)
             audioSource.PlayOneShot(releaseSound, 0.45f);
+    }
+
+    private void AddCombo(int amount)
+    {
+        Combo += amount;
+        if (comboDisplay != null)
+            comboDisplay.Show(Combo);
+    }
+
+    private void ResetCombo()
+    {
+        Combo = 0;
+        if (comboDisplay != null)
+            comboDisplay.Clear();
     }
 
     private static double SnapNear(double input, double beat)
@@ -1072,6 +1216,7 @@ public sealed class ToothTreatment : MonoBehaviour
 
     private void LateUpdate()
     {
+        RecoverBlood(Time.deltaTime);
         UpdateExtractionPanel();
         if (debugCanvas == null)
             return;

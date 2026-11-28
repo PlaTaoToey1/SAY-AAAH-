@@ -104,11 +104,15 @@ public sealed class ToothRhythm : MonoBehaviour
         double now = AudioSettings.dspTime;
         if (songFinished || now < lastDspTime)
             return;
-        if (now >= songEndTime)
+        if (now >= songEndTime || (treatment != null && treatment.RoundLost))
         {
             songFinished = true;
             if (treatment != null)
+            {
+                if (treatment.RoundLost)
+                    songSource.Stop();
                 treatment.FinishSong();
+            }
             jawBeatOffset = 0f;
             ApplyPanelShift(0f);
             return;
@@ -124,7 +128,7 @@ public sealed class ToothRhythm : MonoBehaviour
         {
             double elapsedBeats = (now - focusStartTime) * rate;
             ApplyFocusFrame(elapsedBeats, rate);
-            if (!treatment.FocusFinished(elapsedBeats))
+            if (treatment.RoundLost || !treatment.FocusFinished(elapsedBeats))
             {
                 lastDspTime = now;
                 return;
@@ -132,6 +136,8 @@ public sealed class ToothRhythm : MonoBehaviour
 
             double focusDuration = treatment.FocusDurationBeats;
             toothProgress += 1.0;
+            double resumedProgress = ShapeBeatProgress(toothProgress);
+            treatment.SkipNotesDuringFocus(resumedProgress + upperBeatOffset, resumedProgress + lowerBeatOffset);
             treatment.EndFocus();
             ApplyPanelShift(0f);
             lastDspTime = focusStartTime + focusDuration / rate;
