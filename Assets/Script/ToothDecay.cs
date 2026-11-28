@@ -18,6 +18,18 @@ public sealed class ToothDecay : MonoBehaviour
     public bool IsFocused => sustain || extraction;
     public bool IsRemoved { get; private set; }
     public Vector3 Center => transform.TransformPoint(GetComponent<BoxCollider>().center);
+    public Sprite ToothSprite => GetComponent<SpriteRenderer>().sprite;
+
+    public Bounds LocalHitBounds
+    {
+        get
+        {
+            BoxCollider box = GetComponent<BoxCollider>();
+            return new Bounds(box.center, box.size);
+        }
+    }
+    public Bounds HitBounds => GetComponent<BoxCollider>().bounds;
+    public Vector3 RestCenter => transform.parent.TransformPoint(restPosition + restRotation * toothPivot);
 
     private SpriteRenderer toothRenderer;
     private SpriteRenderer glint;
@@ -94,15 +106,18 @@ public sealed class ToothDecay : MonoBehaviour
         glint.enabled = true;
     }
 
-    public void ShowExtraction(float liftAge, float hitAge, bool loosened, int taps)
+    public void ShowExtraction(float liftAge, float hitAge, bool loosened, int taps, float liftDirection)
     {
-        float kick = loosened ? Mathf.Sin(hitAge * 32f) * Mathf.Exp(-5f * hitAge) : 0f;
-        float lift = Mathf.SmoothStep(0f, 1f, Mathf.Clamp01(liftAge / 0.32f));
-        float hover = 0.045f * Mathf.Sin(liftAge * Mathf.PI * 2f);
-        warningOffset = outward * (loosened ? 0.08f + lift * (0.72f + hover + 0.06f * taps) + 0.09f * kick : 0.08f);
+        float lift = Mathf.SmoothStep(0f, 1f, Mathf.Clamp01(liftAge / 0.26f));
+        float tapEase = Mathf.SmoothStep(0f, 1f, Mathf.Clamp01(hitAge / 0.12f));
+        float previousHeight = Mathf.Max(0, taps - 1) * 0.23f;
+        float height = 0.21f * lift + Mathf.Lerp(previousHeight, taps * 0.23f, tapEase);
+        float angle = Mathf.Lerp(ExtractionTilt(taps - 1), ExtractionTilt(taps), tapEase);
+        Vector3 worldOffset = Vector3.up * (liftDirection * height);
+        warningOffset = loosened ? transform.parent.InverseTransformVector(worldOffset) : Vector3.zero;
         toothRenderer.sortingOrder = loosened ? Mathf.Max(5, restSortingOrder) : restSortingOrder;
         glint.sortingOrder = toothRenderer.sortingOrder + 1;
-        transform.localRotation = restRotation * Quaternion.Euler(0f, 0f, 12f * kick);
+        transform.localRotation = restRotation * Quaternion.Euler(0f, 0f, angle);
         rockOffset = restRotation * toothPivot - transform.localRotation * toothPivot;
         ApplyOffsets();
         Color amber = new Color(1f, 0.51f + 0.08f * taps, 0.33f);
@@ -111,6 +126,14 @@ public sealed class ToothDecay : MonoBehaviour
         glint.transform.localScale = Vector3.one * (1.12f + 0.14f * taps);
         glint.transform.localRotation = Quaternion.identity;
         glint.enabled = true;
+    }
+
+    private static float ExtractionTilt(int tap)
+    {
+        if (tap <= 0)
+            return 0f;
+
+        return tap % 2 == 1 ? 16f : -16f;
     }
 
     public void RemoveTooth()

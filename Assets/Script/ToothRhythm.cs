@@ -24,6 +24,10 @@ public sealed class ToothRhythm : MonoBehaviour
     private float beatSlowdown = 0.08f;
 
     [SerializeField, Min(0f)]
+    [Tooltip("How far each jaw moves toward the other on every song beat.")]
+    private float jawBeatTravel = 0.07f;
+
+    [SerializeField, Min(0f)]
     [Tooltip("Seconds from the start of the song to the first gameplay beat.")]
     private float firstBeatOffset = 0.504f;
 
@@ -31,6 +35,10 @@ public sealed class ToothRhythm : MonoBehaviour
     private ToothTreatment treatment;
     private Quaternion upStart;
     private Quaternion downStart;
+    private Vector3 upRestPosition;
+    private Vector3 downRestPosition;
+    private float panelShift;
+    private float jawBeatOffset;
     private int upCount;
     private int downCount;
     private double toothProgress;
@@ -38,6 +46,7 @@ public sealed class ToothRhythm : MonoBehaviour
     private double songEndTime;
     private bool songFinished;
     private double lastDspTime;
+    private double firstBeatTime;
     private double upperBeatOffset;
     private double lowerBeatOffset;
     private bool menuOpen;
@@ -48,6 +57,8 @@ public sealed class ToothRhythm : MonoBehaviour
         songSource = GetComponent<AudioSource>();
         upStart = upTooth.localRotation;
         downStart = downTooth.localRotation;
+        upRestPosition = upTooth.position;
+        downRestPosition = downTooth.position;
         upCount = upTooth.childCount;
         downCount = downTooth.childCount;
         treatment = GetComponent<ToothTreatment>();
@@ -83,6 +94,9 @@ public sealed class ToothRhythm : MonoBehaviour
         }
 
         lastDspTime = startTime;
+        firstBeatTime = startTime;
+        jawBeatOffset = 0f;
+        ApplyPanelShift(0f);
         ApplyRotation(upperBeatOffset, lowerBeatOffset);
         if (treatment != null)
             treatment.ResetRound();
@@ -114,10 +128,17 @@ public sealed class ToothRhythm : MonoBehaviour
             songFinished = true;
             if (treatment != null)
                 treatment.FinishSong();
+            jawBeatOffset = 0f;
+            ApplyPanelShift(0f);
             return;
         }
 
         double rate = Math.Max(1f, songBpm) / SecondsPerMinute;
+        double songBeat = (now - firstBeatTime) * rate;
+        float beatDistance = (float)Math.Abs(songBeat - Math.Round(songBeat));
+        jawBeatOffset = jawBeatTravel * Mathf.SmoothStep(0f, 1f, Mathf.Clamp01(1f - beatDistance / 0.20f));
+        ApplyPanelShift(panelShift);
+
         if (treatment != null && treatment.HasFocusedTooth)
         {
             double elapsedBeats = (now - focusStartTime) * rate;
@@ -129,8 +150,9 @@ public sealed class ToothRhythm : MonoBehaviour
             }
 
             double focusDuration = treatment.FocusDurationBeats;
-            toothProgress += treatment.FocusToothTravel;
+            toothProgress += 1.0;
             treatment.EndFocus();
+            ApplyPanelShift(0f);
             lastDspTime = focusStartTime + focusDuration / rate;
             return;
         }
@@ -161,13 +183,25 @@ public sealed class ToothRhythm : MonoBehaviour
     private void ApplyFocusFrame(double elapsedBeats, double beatsPerSecond)
     {
         double focusDuration = treatment.FocusDurationBeats;
-        double heldTooth = Math.Min(elapsedBeats / focusDuration, 1.0) * treatment.FocusToothTravel;
+        double heldTooth = treatment.FocusToothProgress(elapsedBeats);
         double resumed = Math.Max(0.0, elapsedBeats - focusDuration);
         double progress = ShapeBeatProgress(toothProgress + heldTooth + resumed);
         double upperProgress = progress + upperBeatOffset;
         double lowerProgress = progress + lowerBeatOffset;
         ApplyRotation(upperProgress, lowerProgress);
         treatment.AdvanceFocus(elapsedBeats, upperProgress, lowerProgress, focusStartTime, beatsPerSecond, songSource);
+        ApplyPanelShift(treatment.ExtractionPanelShift(elapsedBeats, panelShift));
+    }
+
+    private void ApplyPanelShift(float shift)
+    {
+        panelShift = shift;
+        Vector3 offset = Vector3.right * shift;
+        Vector3 towardUpper = Vector3.up * jawBeatOffset;
+        if (upTooth != null)
+            upTooth.position = upRestPosition + offset - towardUpper;
+        if (downTooth != null)
+            downTooth.position = downRestPosition + offset + towardUpper;
     }
 
     private double ShapeBeatProgress(double beats)
@@ -218,6 +252,8 @@ public sealed class ToothRhythm : MonoBehaviour
             AudioListener.pause = previousListenerPause;
             menuOpen = false;
         }
+        jawBeatOffset = 0f;
+        ApplyPanelShift(0f);
         if (upTooth != null)
             upTooth.localRotation = upStart;
         if (downTooth != null)
