@@ -1,6 +1,5 @@
 using System;
 using UnityEngine;
-using UnityEngine.UI;
 
 [RequireComponent(typeof(AudioSource))]
 public sealed class ToothRhythm : MonoBehaviour
@@ -8,13 +7,9 @@ public sealed class ToothRhythm : MonoBehaviour
     private const double SecondsPerMinute = 60.0;
     private const double PlaybackLeadTime = 0.12;
     private const double FullTurn = 2.0 * Math.PI;
-    private const string VolumeKey = "ToothRhythm.MusicVolume";
-    private const float DefaultVolume = 0.65f;
 
     [SerializeField] private Transform upTooth;
     [SerializeField] private Transform downTooth;
-    [SerializeField] private GameObject pauseMenu;
-    [SerializeField] private Slider musicSlider;
     [SerializeField, Min(1f)]
     [Tooltip("Tempo of the assigned song. Normal rotation advances by one tooth per beat.")]
     private float songBpm = 144f;
@@ -32,6 +27,7 @@ public sealed class ToothRhythm : MonoBehaviour
     private float firstBeatOffset = 0.504f;
 
     private AudioSource songSource;
+    private AudioSource effectsSource;
     private ToothTreatment treatment;
     private Quaternion upStart;
     private Quaternion downStart;
@@ -49,12 +45,14 @@ public sealed class ToothRhythm : MonoBehaviour
     private double firstBeatTime;
     private double upperBeatOffset;
     private double lowerBeatOffset;
-    private bool menuOpen;
-    private bool previousListenerPause;
 
     private void Awake()
     {
         songSource = GetComponent<AudioSource>();
+        effectsSource = gameObject.AddComponent<AudioSource>();
+        effectsSource.playOnAwake = false;
+        effectsSource.spatialBlend = 0f;
+        effectsSource.outputAudioMixerGroup = songSource.outputAudioMixerGroup;
         upStart = upTooth.localRotation;
         downStart = downTooth.localRotation;
         upRestPosition = upTooth.position;
@@ -64,7 +62,7 @@ public sealed class ToothRhythm : MonoBehaviour
         treatment = GetComponent<ToothTreatment>();
         if (treatment != null)
         {
-            treatment.Prepare(upTooth, downTooth, songSource);
+            treatment.Prepare(upTooth, downTooth, effectsSource);
             upperBeatOffset = treatment.UpperBeatOffset;
             lowerBeatOffset = treatment.LowerBeatOffset;
         }
@@ -72,12 +70,8 @@ public sealed class ToothRhythm : MonoBehaviour
 
     private void OnEnable()
     {
-        previousListenerPause = AudioListener.pause;
-        float volume = Mathf.Clamp01(PlayerPrefs.GetFloat(VolumeKey, DefaultVolume));
-        songSource.volume = volume;
-        musicSlider.SetValueWithoutNotify(volume);
-        musicSlider.onValueChanged.AddListener(SetMusicVolume);
-        pauseMenu.SetActive(false);
+        GameAudioSettings.Changed += ApplyAudioSettings;
+        ApplyAudioSettings();
 
         toothProgress = 0.0;
         double startTime = AudioSettings.dspTime;
@@ -104,20 +98,7 @@ public sealed class ToothRhythm : MonoBehaviour
 
     private void Update()
     {
-        if (Input.GetKeyDown(KeyCode.Escape))
-        {
-            menuOpen = !menuOpen;
-            if (treatment != null)
-                treatment.CancelHold();
-            pauseMenu.SetActive(menuOpen);
-            AudioListener.pause = menuOpen || previousListenerPause;
-            if (!menuOpen)
-                PlayerPrefs.Save();
-
-            return;
-        }
-
-        if (menuOpen || AudioListener.pause)
+        if (AudioListener.pause)
             return;
 
         double now = AudioSettings.dspTime;
@@ -159,7 +140,7 @@ public sealed class ToothRhythm : MonoBehaviour
 
         double nextProgress = toothProgress + (now - lastDspTime) * rate;
         if (treatment != null &&
-            treatment.TryBeginFocus(toothProgress, nextProgress, songSource, out double startBeat))
+            treatment.TryBeginFocus(toothProgress, nextProgress, effectsSource, out double startBeat))
         {
             focusStartTime = lastDspTime + (startBeat - toothProgress) / rate;
             toothProgress = startBeat;
@@ -177,7 +158,7 @@ public sealed class ToothRhythm : MonoBehaviour
         ApplyRotation(upperProgress, lowerProgress);
 
         if (treatment != null)
-            treatment.Advance(upperProgress, lowerProgress, songSource);
+            treatment.Advance(upperProgress, lowerProgress, effectsSource);
     }
 
     private void ApplyFocusFrame(double elapsedBeats, double beatsPerSecond)
@@ -189,7 +170,7 @@ public sealed class ToothRhythm : MonoBehaviour
         double upperProgress = progress + upperBeatOffset;
         double lowerProgress = progress + lowerBeatOffset;
         ApplyRotation(upperProgress, lowerProgress);
-        treatment.AdvanceFocus(elapsedBeats, upperProgress, lowerProgress, focusStartTime, beatsPerSecond, songSource);
+        treatment.AdvanceFocus(elapsedBeats, upperProgress, lowerProgress, focusStartTime, beatsPerSecond, effectsSource);
         ApplyPanelShift(treatment.ExtractionPanelShift(elapsedBeats, panelShift));
     }
 
@@ -229,35 +210,35 @@ public sealed class ToothRhythm : MonoBehaviour
         return toothCount == 0 ? 0f : (float)((progress % toothCount) * 360.0 / toothCount);
     }
 
-    private void SetMusicVolume(float volume)
+    public void CancelActiveInput()
     {
-        songSource.volume = volume;
-        PlayerPrefs.SetFloat(VolumeKey, volume);
+        if (treatment != null)
+            treatment.CancelHold();
+    }
+
+    private void ApplyAudioSettings()
+    {
+        songSource.volume = GameAudioSettings.Music;
+        effectsSource.volume = GameAudioSettings.Effects;
+        if (treatment != null)
+            treatment.SetEffectsVolume(effectsSource.volume);
     }
 
     private void OnDisable()
     {
+        GameAudioSettings.Changed -= ApplyAudioSettings;
         if (treatment != null)
             treatment.EndFocus();
-        if (treatment != null)
-            treatment.CancelHold();
-        if (musicSlider != null)
-            musicSlider.onValueChanged.RemoveListener(SetMusicVolume);
+        CancelActiveInput();
         if (songSource != null)
             songSource.Stop();
-        if (menuOpen)
-        {
-            if (pauseMenu != null)
-                pauseMenu.SetActive(false);
-            AudioListener.pause = previousListenerPause;
-            menuOpen = false;
-        }
+        if (effectsSource != null)
+            effectsSource.Stop();
         jawBeatOffset = 0f;
         ApplyPanelShift(0f);
         if (upTooth != null)
             upTooth.localRotation = upStart;
         if (downTooth != null)
             downTooth.localRotation = downStart;
-        PlayerPrefs.Save();
     }
 }

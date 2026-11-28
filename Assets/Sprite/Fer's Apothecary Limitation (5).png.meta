@@ -1,0 +1,677 @@
+fileFormatVersion: 2
+guid: 05516db2c1bd09a4ca2a892ce2436789
+TextureImporter:
+  internalIDToNameTable: []
+  externalObjects: {}
+  serializedVersion: 13
+  mipmaps:
+    mipMapMode: 0
+    enableMipMap: 0
+    sRGBTexture: 1
+    linearTexture: 0
+    fadeOut: 0
+    borderMipMap: 0
+    mipMapsPreserveCoverage: 0
+    alphaTestReferenceValue: 0.5
+    mipMapFadeDistanceStart: 1
+    mipMapFadeDistanceEnd: 3
+  bumpmap:
+    convertToNormalMap: 0
+    externalNormalMap: 0
+    heightScale: 0.25
+    normalMapFilter: 0
+    flipGreenChannel: 0
+  isReadable: 0
+  streamingMipmaps: 0
+  streamingMipmapsPriority: 0
+  vTOnly: 0
+  ignoreMipmapLimit: 0
+  grayScaleToAlpha: 0
+  generateCubemap: 6
+  cubemapConvolution: 0
+  seamlessCubemap: 0
+  textureFormat: 1
+  maxTextureSize: 2048
+  textureSettings:
+    serializedVersion: 2
+    filterMode: 1
+    aniso: 1
+    mipBias: 0
+    wrapU: 1
+    wrapV: 1
+    wrapW: 1
+  nPOTScale: 0
+  lightmap: 0
+  compressionQuality: 50
+  spriteMode: 2
+  spriteExtrude: 1
+  spriteMeshType: 1
+  alignment: 0
+  spritePivot: {x: 0.5, y: 0.5}
+  spritePixelsToUnits: 100
+  spriteBorder: {x: 0, y: 0, z: 0, w: 0}
+  spriteGenerateFallbackPhysicsShape: 1
+  alphaUsage: 1
+  alphaIsTransparency: 1
+  spriteTessellationDetail: -1
+  textureType: 8
+  textureShape: 1
+  singleChannelComponent: 0
+  flipbookRows: 1
+  flipbookColumns: 1
+  maxTextureSizeSet: 0
+  compressionQualitySet: 0
+  textureFormatSet: 0
+  ignorePngGamma: 0
+  applyGammaDecoding: 0
+  swizzle: 50462976
+  cookieLightType: 0
+  platformSettings:
+  - serializedVersion: 3
+    buildTarget: DefaultTexturePlatform
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 3
+    buildTarget: Standalone
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 3
+    buildTarget: WebGL
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  spriteSheet:
+    serializedVersion: 2
+    sprites:
+    - serializedVersion: 2
+      name: Fer's Apothecary Limitation (5)_0
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 1
+        width: 701
+        height: 555
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: eb1715889945dbb4ea2e8398ec100fd7
+      internalID: 878846775
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Fer's Apothecary Limitation (5)_1
+      rect:
+        serializedVersion: 2
+        x: 717
+        y: 435
+        width: 121
+        height: 121
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 578fbd064a87e63488e5a024ed66ac03
+      internalID: -1444161701
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Fer's Apothecary Limitation (5)_2
+      rect:
+        serializedVersion: 2
+        x: 718
+        y: 294
+        width: 509
+        height: 121
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 3dcb3ca3bf573d94b91cf62e51070d96
+      internalID: 1374180238
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Fer's Apothecary Limitation (5)_3
+      rect:
+        serializedVersion: 2
+        x: 1267
+        y: 296
+        width: 531
+        height: 65
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: d2bb2b02eedb0814badd16ceb422e237
+      internalID: -212210469
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Fer's Apothecary Limitation (5)_4
+      rect:
+        serializedVersion: 2
+        x: 712
+        y: 98
+        width: 531
+        height: 141
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 96b67305b850c2a409a2610d04e929b6
+      internalID: -582638050
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Fer's Apothecary Limitation (5)_5
+      rect:
+        serializedVersion: 2
+        x: 1278
+        y: 238
+        width: 507
+        height: 44
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 961ad23410ad62341881a1bd1ac225ca
+      internalID: -426896224
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Fer's Apothecary Limitation (5)_6
+      rect:
+        serializedVersion: 2
+        x: 1345
+        y: 32
+        width: 50
+        height: 42
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 89d15223cf686784b8a6b54d9168f0bb
+      internalID: 586221162
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Fer's Apothecary Limitation (5)_7
+      rect:
+        serializedVersion: 2
+        x: 1379
+        y: 9
+        width: 24
+        height: 42
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: cb52cc805a80cc94fb2badf47463b3a1
+      internalID: -1075994523
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Fer's Apothecary Limitation (5)_8
+      rect:
+        serializedVersion: 2
+        x: 1383
+        y: 35
+        width: 25
+        height: 42
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 85b21e14b5e9b8e4f87aa4e9e6c7d35d
+      internalID: 1171213894
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Fer's Apothecary Limitation (5)_9
+      rect:
+        serializedVersion: 2
+        x: 1406
+        y: 21
+        width: 24
+        height: 42
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 0b92a2ca662b47b4e8ba512c661bab4d
+      internalID: 368787894
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Fer's Apothecary Limitation (5)_10
+      rect:
+        serializedVersion: 2
+        x: 1430
+        y: 51
+        width: 50
+        height: 42
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 68e1faf4dbbc8434e881043628792db4
+      internalID: -1379473657
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Fer's Apothecary Limitation (5)_11
+      rect:
+        serializedVersion: 2
+        x: 1482
+        y: 55
+        width: 24
+        height: 42
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 550e8cf00ee78b24b908b86564b055ca
+      internalID: -791013016
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Fer's Apothecary Limitation (5)_12
+      rect:
+        serializedVersion: 2
+        x: 1503
+        y: 50
+        width: 25
+        height: 42
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 89fb64dfe6a5d7245a550e2578e3cd66
+      internalID: -862216648
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Fer's Apothecary Limitation (5)_13
+      rect:
+        serializedVersion: 2
+        x: 1532
+        y: 58
+        width: 24
+        height: 42
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 65002a58a98c0e8419885d0c5c8d629c
+      internalID: -666192796
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Fer's Apothecary Limitation (5)_14
+      rect:
+        serializedVersion: 2
+        x: 1554
+        y: 32
+        width: 25
+        height: 42
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 20e6bbdffd31da94aa2418773b7eeed0
+      internalID: -1990223844
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Fer's Apothecary Limitation (5)_15
+      rect:
+        serializedVersion: 2
+        x: 1570
+        y: 38
+        width: 24
+        height: 42
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 923c5ac0ce7dc8449b9829a54fae271b
+      internalID: 1565622936
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Fer's Apothecary Limitation (5)_16
+      rect:
+        serializedVersion: 2
+        x: 1575
+        y: 31
+        width: 24
+        height: 42
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 8c6929269cbb6d044b1432c4d93a6501
+      internalID: 1562317720
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Fer's Apothecary Limitation (5)_17
+      rect:
+        serializedVersion: 2
+        x: 1616
+        y: 74
+        width: 25
+        height: 42
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 770af6c22c10c5e4d81cea344adc6fc9
+      internalID: 1512154620
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Fer's Apothecary Limitation (5)_18
+      rect:
+        serializedVersion: 2
+        x: 1617
+        y: 39
+        width: 24
+        height: 42
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: d26e2a47fd4e8c74f81ac7b7a82af0e7
+      internalID: -1240531369
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Fer's Apothecary Limitation (5)_19
+      rect:
+        serializedVersion: 2
+        x: 1659
+        y: 87
+        width: 25
+        height: 42
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 3c8bb196cd68bf646834b92017370ad1
+      internalID: 1492960980
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Fer's Apothecary Limitation (5)_20
+      rect:
+        serializedVersion: 2
+        x: 1672
+        y: 52
+        width: 24
+        height: 42
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 1f48ef3a64286db4faa84db0bcea0ac0
+      internalID: -1370379365
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Fer's Apothecary Limitation (5)_21
+      rect:
+        serializedVersion: 2
+        x: 1648
+        y: 38
+        width: 50
+        height: 42
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 59ea1bc236a5bb5419bfc617ca9fd428
+      internalID: 784770227
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Fer's Apothecary Limitation (5)_22
+      rect:
+        serializedVersion: 2
+        x: 1313
+        y: 105
+        width: 24
+        height: 85
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 7dfa8511172c98443b32209c688ab034
+      internalID: 284414315
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Fer's Apothecary Limitation (5)_23
+      rect:
+        serializedVersion: 2
+        x: 1286
+        y: 4
+        width: 397
+        height: 74
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 6175702d6e287174b80429a161d93082
+      internalID: 1457346913
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Fer's Apothecary Limitation (5)_24
+      rect:
+        serializedVersion: 2
+        x: 722
+        y: 5
+        width: 504
+        height: 41
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 2bfef46d97f3cb54e93868ed77eeeb15
+      internalID: -81784126
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    outline: []
+    physicsShape: []
+    bones: []
+    spriteID: 5e97eb03825dee720800000000000000
+    internalID: 0
+    vertices: []
+    indices: 
+    edges: []
+    weights: []
+    secondaryTextures: []
+    nameFileIdTable:
+      Fer's Apothecary Limitation (5)_0: 878846775
+      Fer's Apothecary Limitation (5)_1: -1444161701
+      Fer's Apothecary Limitation (5)_10: -1379473657
+      Fer's Apothecary Limitation (5)_11: -791013016
+      Fer's Apothecary Limitation (5)_12: -862216648
+      Fer's Apothecary Limitation (5)_13: -666192796
+      Fer's Apothecary Limitation (5)_14: -1990223844
+      Fer's Apothecary Limitation (5)_15: 1565622936
+      Fer's Apothecary Limitation (5)_16: 1562317720
+      Fer's Apothecary Limitation (5)_17: 1512154620
+      Fer's Apothecary Limitation (5)_18: -1240531369
+      Fer's Apothecary Limitation (5)_19: 1492960980
+      Fer's Apothecary Limitation (5)_2: 1374180238
+      Fer's Apothecary Limitation (5)_20: -1370379365
+      Fer's Apothecary Limitation (5)_21: 784770227
+      Fer's Apothecary Limitation (5)_22: 284414315
+      Fer's Apothecary Limitation (5)_23: 1457346913
+      Fer's Apothecary Limitation (5)_24: -81784126
+      Fer's Apothecary Limitation (5)_3: -212210469
+      Fer's Apothecary Limitation (5)_4: -582638050
+      Fer's Apothecary Limitation (5)_5: -426896224
+      Fer's Apothecary Limitation (5)_6: 586221162
+      Fer's Apothecary Limitation (5)_7: -1075994523
+      Fer's Apothecary Limitation (5)_8: 1171213894
+      Fer's Apothecary Limitation (5)_9: 368787894
+  mipmapLimitGroupName: 
+  pSDRemoveMatte: 0
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 

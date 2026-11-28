@@ -224,6 +224,15 @@ public sealed class ToothTreatment : MonoBehaviour
         extractionPanel.SetActive(false);
     }
 
+    public void SetEffectsVolume(float volume)
+    {
+        upper.CueAudio.volume = volume;
+        lower.CueAudio.volume = volume;
+        extractionGuideAudio.volume = volume;
+        upper.HoldAudio.volume = volume * (upper.HoldAudio.clip == sustainLoop ? 0.35f : 0.24f);
+        lower.HoldAudio.volume = volume * (lower.HoldAudio.clip == sustainLoop ? 0.35f : 0.24f);
+    }
+
     private static void PrepareArrow(Lane lane, Transform arrow, float direction)
     {
         lane.Arrow = arrow;
