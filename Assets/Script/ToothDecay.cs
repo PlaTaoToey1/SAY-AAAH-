@@ -72,6 +72,13 @@ public sealed class ToothDecay : MonoBehaviour
             ApplyArtwork(artwork);
     }
 
+    public void SetTutorialCondition(ToothSpriteCatalog.Condition condition)
+    {
+        needsTreatment = condition == ToothSpriteCatalog.Condition.Treatment;
+        sustain = condition == ToothSpriteCatalog.Condition.Sustain;
+        extraction = false;
+    }
+
     public void MarkTreated()
     {
         ClearWarning();
@@ -240,8 +247,11 @@ public sealed class ToothDecay : MonoBehaviour
         ApplyOffsets();
         toothRenderer.color = restColor;
         toothRenderer.sortingOrder = restSortingOrder;
-        glint.sortingOrder = restSortingOrder + 1;
-        glint.enabled = false;
+        if (glint != null)
+        {
+            glint.sortingOrder = restSortingOrder + 1;
+            glint.enabled = false;
+        }
     }
 
     public void ShowPressFeedback(Vector3 worldOffset)

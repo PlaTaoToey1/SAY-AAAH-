@@ -18,12 +18,12 @@ MonoBehaviour:
       center: {x: -0.085, y: -0.23}
       size: {x: 1.01, y: 1.64}
     Treatment:
-      sprite: {fileID: 21300000, guid: 34bbb1256ca55ba4696997101b3f158c, type: 3}
-      center: {x: -0.085, y: -0.23}
-      size: {x: 1.01, y: 1.64}
-    Sustain:
       sprite: {fileID: 21300000, guid: 1aa24d12d87c6d548bba272cdfd94d4e, type: 3}
       center: {x: -0.055, y: -0.39}
+      size: {x: 1.01, y: 1.64}
+    Sustain:
+      sprite: {fileID: 21300000, guid: 34bbb1256ca55ba4696997101b3f158c, type: 3}
+      center: {x: -0.085, y: -0.23}
       size: {x: 1.01, y: 1.64}
     Extraction:
       sprite: {fileID: 21300000, guid: f9903d3eeb07de741b9a1f84cdc259d5, type: 3}
@@ -34,13 +34,13 @@ MonoBehaviour:
       center: {x: -0.04, y: -0.31}
       size: {x: 1.04, y: 1.88}
     Treatment:
-      sprite: {fileID: 21300000, guid: 8eff97f71bf087042a007fd7fe53ffe4, type: 3}
-      center: {x: -0.04, y: -0.31}
-      size: {x: 1.04, y: 1.88}
-    Sustain:
       sprite: {fileID: 21300000, guid: 608e6fc2e5bae9e428d113dd515d7157, type: 3}
       center: {x: -0.045, y: -0.39}
       size: {x: 0.93, y: 1.68}
+    Sustain:
+      sprite: {fileID: 21300000, guid: 8eff97f71bf087042a007fd7fe53ffe4, type: 3}
+      center: {x: -0.04, y: -0.31}
+      size: {x: 1.04, y: 1.88}
     Extraction:
       sprite: {fileID: 21300000, guid: 0531f2a66be9d554985ea3aa65c5f02d, type: 3}
       center: {x: -0.025, y: -0.325}
@@ -50,13 +50,13 @@ MonoBehaviour:
       center: {x: 0.01, y: -0.495}
       size: {x: 0.92, y: 1.51}
     Treatment:
-      sprite: {fileID: 21300000, guid: d4792a7547455de45b35c7ef180eec66, type: 3}
-      center: {x: 0.01, y: -0.495}
-      size: {x: 0.92, y: 1.51}
-    Sustain:
       sprite: {fileID: 21300000, guid: acbd2e363100a2f4dbeb3777935b63b7, type: 3}
       center: {x: 0, y: -0.495}
       size: {x: 0.92, y: 1.47}
+    Sustain:
+      sprite: {fileID: 21300000, guid: d4792a7547455de45b35c7ef180eec66, type: 3}
+      center: {x: 0.01, y: -0.495}
+      size: {x: 0.92, y: 1.51}
     Extraction:
       sprite: {fileID: 21300000, guid: 6f3a37787669d9642a939f96ac424476, type: 3}
       center: {x: 0.02, y: -0.51}
@@ -66,12 +66,12 @@ MonoBehaviour:
       center: {x: 0.025, y: -0.01}
       size: {x: 0.93, y: 2.42}
     Treatment:
-      sprite: {fileID: 21300000, guid: 889c331f995c9414b88e90632a274b56, type: 3}
-      center: {x: 0.005, y: -0.01}
-      size: {x: 0.93, y: 2.42}
-    Sustain:
       sprite: {fileID: 21300000, guid: 41d6c5c242e050a4393d82c0d0e65f6f, type: 3}
       center: {x: 0.055, y: 0}
+      size: {x: 0.93, y: 2.42}
+    Sustain:
+      sprite: {fileID: 21300000, guid: 889c331f995c9414b88e90632a274b56, type: 3}
+      center: {x: 0.005, y: -0.01}
       size: {x: 0.93, y: 2.42}
     Extraction:
       sprite: {fileID: 21300000, guid: 6643e3f2c44f02749848f181c9a62743, type: 3}
@@ -82,13 +82,13 @@ MonoBehaviour:
       center: {x: -0.005, y: 0.035}
       size: {x: 0.93, y: 2.41}
     Treatment:
-      sprite: {fileID: 21300000, guid: de58c20ad584f3c4b8a658e1d6b31fb9, type: 3}
-      center: {x: -0.035, y: 0.035}
-      size: {x: 0.93, y: 2.41}
-    Sustain:
       sprite: {fileID: 21300000, guid: ff114a117ecc9514cbb6f1ecfb41c05f, type: 3}
       center: {x: -0.095, y: 0}
       size: {x: 1.03, y: 2.42}
+    Sustain:
+      sprite: {fileID: 21300000, guid: de58c20ad584f3c4b8a658e1d6b31fb9, type: 3}
+      center: {x: -0.035, y: 0.035}
+      size: {x: 0.93, y: 2.41}
     Extraction:
       sprite: {fileID: 21300000, guid: 2756569ebecf25d44ae922ef3aa0e8f2, type: 3}
       center: {x: -0.075, y: -0.07}
@@ -98,13 +98,13 @@ MonoBehaviour:
       center: {x: -0.015, y: -0.27}
       size: {x: 1.01, y: 1.4}
     Treatment:
-      sprite: {fileID: 21300000, guid: 2a30a365ed3a9054b8ef2bcbdd05c7f1, type: 3}
-      center: {x: -0.03, y: -0.12}
-      size: {x: 1.36, y: 1.9}
-    Sustain:
       sprite: {fileID: 21300000, guid: bc5708e8bc433274ab1fbfe580dd2900, type: 3}
       center: {x: -0.03, y: -0.345}
       size: {x: 1.36, y: 1.51}
+    Sustain:
+      sprite: {fileID: 21300000, guid: 2a30a365ed3a9054b8ef2bcbdd05c7f1, type: 3}
+      center: {x: -0.03, y: -0.12}
+      size: {x: 1.36, y: 1.9}
     Extraction:
       sprite: {fileID: 21300000, guid: b7fa0c973345786479a6a916b2d0a290, type: 3}
       center: {x: 0, y: -0.1}
@@ -114,13 +114,13 @@ MonoBehaviour:
       center: {x: 0, y: -0.345}
       size: {x: 0.96, y: 1.07}
     Treatment:
-      sprite: {fileID: 21300000, guid: c0410e136a380984d95520263dcea796, type: 3}
-      center: {x: 0.025, y: -0.175}
-      size: {x: 1.47, y: 1.69}
-    Sustain:
       sprite: {fileID: 21300000, guid: 761e6635b79fd4b409b67edb82bf815a, type: 3}
       center: {x: -0.09, y: -0.185}
       size: {x: 1.64, y: 1.71}
+    Sustain:
+      sprite: {fileID: 21300000, guid: c0410e136a380984d95520263dcea796, type: 3}
+      center: {x: 0.025, y: -0.175}
+      size: {x: 1.47, y: 1.69}
     Extraction:
       sprite: {fileID: 21300000, guid: badc777c271ed2c4e9cf1220ccf15c24, type: 3}
       center: {x: 0.005, y: -0.375}
@@ -130,13 +130,13 @@ MonoBehaviour:
       center: {x: -0.005, y: -0.36}
       size: {x: 0.93, y: 1.78}
     Treatment:
-      sprite: {fileID: 21300000, guid: 4fbd998b992e1994ab0022ef3a534ff3, type: 3}
-      center: {x: -0.005, y: -0.36}
-      size: {x: 0.93, y: 1.78}
-    Sustain:
       sprite: {fileID: 21300000, guid: 3aa22cd7c2136904591855f8b75bf886, type: 3}
       center: {x: 0.08, y: -0.34}
       size: {x: 1.08, y: 1.78}
+    Sustain:
+      sprite: {fileID: 21300000, guid: 4fbd998b992e1994ab0022ef3a534ff3, type: 3}
+      center: {x: -0.005, y: -0.36}
+      size: {x: 0.93, y: 1.78}
     Extraction:
       sprite: {fileID: 21300000, guid: 27bb715ec39abf14da83a2c993b5bd93, type: 3}
       center: {x: 0.03, y: -0.355}
@@ -146,13 +146,13 @@ MonoBehaviour:
       center: {x: 0, y: -0.315}
       size: {x: 0.92, y: 1.87}
     Treatment:
-      sprite: {fileID: 21300000, guid: 10d0df8ded221ab4b9bfe2dd83287a4d, type: 3}
-      center: {x: -0.01, y: -0.315}
-      size: {x: 0.92, y: 1.87}
-    Sustain:
       sprite: {fileID: 21300000, guid: 280e773bc73b6cb459db35972467d20a, type: 3}
       center: {x: 0, y: -0.31}
       size: {x: 0.92, y: 1.84}
+    Sustain:
+      sprite: {fileID: 21300000, guid: 10d0df8ded221ab4b9bfe2dd83287a4d, type: 3}
+      center: {x: -0.01, y: -0.315}
+      size: {x: 0.92, y: 1.87}
     Extraction:
       sprite: {fileID: 21300000, guid: 2a39231c7a5b9ed428a33df1c2cfd996, type: 3}
       center: {x: -0.025, y: -0.325}
@@ -162,13 +162,13 @@ MonoBehaviour:
       center: {x: -0.025, y: -0.41}
       size: {x: 0.93, y: 1.68}
     Treatment:
-      sprite: {fileID: 21300000, guid: b03262ad7cf177a439a44fc5315fd546, type: 3}
-      center: {x: 0.08, y: -0.32}
-      size: {x: 1.14, y: 1.86}
-    Sustain:
       sprite: {fileID: 21300000, guid: 49c99245244d80a469b27d4521fef83f, type: 3}
       center: {x: -0.02, y: -0.32}
       size: {x: 1.04, y: 1.82}
+    Sustain:
+      sprite: {fileID: 21300000, guid: b03262ad7cf177a439a44fc5315fd546, type: 3}
+      center: {x: 0.08, y: -0.32}
+      size: {x: 1.14, y: 1.86}
     Extraction:
       sprite: {fileID: 21300000, guid: 85246fce8c897b94a9e416084ce95192, type: 3}
       center: {x: -0.045, y: -0.4}

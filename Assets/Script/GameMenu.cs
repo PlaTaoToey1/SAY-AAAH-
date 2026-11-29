@@ -6,7 +6,7 @@ using UnityEngine.UI;
 public sealed class GameMenu : MonoBehaviour
 {
     private const string TitleScene = "MainMenu";
-    private const string GameplayScene = "SampleScene";
+    private const string GameplayScene = "Level 1";
 
     [SerializeField] private bool titleScreen;
     [SerializeField] private Button settingsButton;
