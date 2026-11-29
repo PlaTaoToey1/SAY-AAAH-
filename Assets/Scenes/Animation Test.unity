@@ -1184,6 +1184,7 @@ GameObject:
   - component: {fileID: 309142123}
   - component: {fileID: 309142122}
   - component: {fileID: 309142124}
+  - component: {fileID: 309142125}
   m_Layer: 0
   m_Name: Pilers
   m_TagString: Untagged
@@ -1280,6 +1281,27 @@ MonoBehaviour:
     m_Extent: {x: 3.038227, y: 6.2105026, z: 0}
   m_AlwaysUpdate: 1
   m_AutoRebind: 0
+--- !u!95 &309142125
+Animator:
+  serializedVersion: 5
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 309142121}
+  m_Enabled: 1
+  m_Avatar: {fileID: 0}
+  m_Controller: {fileID: 9100000, guid: 6ab3d8c55a900654b8193019b42e94b4, type: 2}
+  m_CullingMode: 0
+  m_UpdateMode: 0
+  m_ApplyRootMotion: 0
+  m_LinearVelocityBlending: 0
+  m_StabilizeFeet: 0
+  m_WarningMessage: 
+  m_HasTransformHierarchy: 1
+  m_AllowConstantClipSamplingOptimization: 1
+  m_KeepAnimatorStateOnDisable: 0
+  m_WriteDefaultValuesOnDisable: 0
 --- !u!1 &554047596
 GameObject:
   m_ObjectHideFlags: 0
@@ -2944,6 +2966,7 @@ GameObject:
   - component: {fileID: 1038600368}
   - component: {fileID: 1038600367}
   - component: {fileID: 1038600369}
+  - component: {fileID: 1038600370}
   m_Layer: 0
   m_Name: Saliva Injection
   m_TagString: Untagged
@@ -3040,6 +3063,27 @@ MonoBehaviour:
     m_Extent: {x: 4.1372623, y: 5.457819, z: 0}
   m_AlwaysUpdate: 1
   m_AutoRebind: 0
+--- !u!95 &1038600370
+Animator:
+  serializedVersion: 5
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1038600366}
+  m_Enabled: 1
+  m_Avatar: {fileID: 0}
+  m_Controller: {fileID: 9100000, guid: 2052d43e03c86a1458f20f1403b16f60, type: 2}
+  m_CullingMode: 0
+  m_UpdateMode: 0
+  m_ApplyRootMotion: 0
+  m_LinearVelocityBlending: 0
+  m_StabilizeFeet: 0
+  m_WarningMessage: 
+  m_HasTransformHierarchy: 1
+  m_AllowConstantClipSamplingOptimization: 1
+  m_KeepAnimatorStateOnDisable: 0
+  m_WriteDefaultValuesOnDisable: 0
 --- !u!1 &1039494471
 GameObject:
   m_ObjectHideFlags: 0
@@ -4113,6 +4157,7 @@ GameObject:
   - component: {fileID: 1468913877}
   - component: {fileID: 1468913876}
   - component: {fileID: 1468913878}
+  - component: {fileID: 1468913879}
   m_Layer: 0
   m_Name: Sickle
   m_TagString: Untagged
@@ -4209,6 +4254,27 @@ MonoBehaviour:
     m_Extent: {x: 6.458596, y: 4.131872, z: 0}
   m_AlwaysUpdate: 1
   m_AutoRebind: 0
+--- !u!95 &1468913879
+Animator:
+  serializedVersion: 5
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1468913875}
+  m_Enabled: 1
+  m_Avatar: {fileID: 0}
+  m_Controller: {fileID: 9100000, guid: 0a6820e58342e0b4fac81129608237e2, type: 2}
+  m_CullingMode: 0
+  m_UpdateMode: 0
+  m_ApplyRootMotion: 0
+  m_LinearVelocityBlending: 0
+  m_StabilizeFeet: 0
+  m_WarningMessage: 
+  m_HasTransformHierarchy: 1
+  m_AllowConstantClipSamplingOptimization: 1
+  m_KeepAnimatorStateOnDisable: 0
+  m_WriteDefaultValuesOnDisable: 0
 --- !u!1 &1527137771
 GameObject:
   m_ObjectHideFlags: 0
