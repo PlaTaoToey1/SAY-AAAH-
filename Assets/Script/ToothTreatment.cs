@@ -11,6 +11,9 @@ public sealed class ToothTreatment : MonoBehaviour
     private const double SustainBeats = 2.0;
     private const double ExtractionStepBeats = 2.0;
     private const int ExtractionTapCount = 3;
+    private const int PerfectMultiplier = 2;
+    private const int MaxSustainPoints = 3;
+    private const int TreatmentPoints = 1;
     private const double ExtractionEntryBeats = 3.0;
     private const double ExtractionResultBeat = 11.0;
     private const double ExtractionPanelCloseBeats = 0.55;
@@ -63,6 +66,7 @@ public sealed class ToothTreatment : MonoBehaviour
     [SerializeField] private Image bloodPressure;
     [SerializeField] private Animator theeAnimator;
     [SerializeField] private TreatmentVisualFeedback visualFeedback;
+    [SerializeField] private RoundResults roundResults;
     [SerializeField] private TMP_Text roundLostLabel;
     [SerializeField, Min(0f)] private float bloodRecoveryDelay = 1f;
     [SerializeField, Min(0.01f)] private float bloodRecoveryPerSecond = 0.10f;
@@ -134,6 +138,8 @@ public sealed class ToothTreatment : MonoBehaviour
     [SerializeField] private AudioClip wrongBeatSound;
 
     public double Score { get; private set; }
+    private int maximumScore;
+    private int roundMisses;
     public int Combo { get; private set; }
     public double UpperBeatOffset { get; private set; }
     public double LowerBeatOffset { get; private set; }
@@ -555,6 +561,8 @@ public sealed class ToothTreatment : MonoBehaviour
             SetTutorialLane(upper);
         }
         Score = 0;
+        roundMisses = 0;
+        roundResults?.Hide();
         consecutiveMistakes = 0;
         bloodRecoveryRemaining = 0f;
         bloodBeatPhase = -1f;
@@ -576,6 +584,20 @@ public sealed class ToothTreatment : MonoBehaviour
         EndFocus();
         ResetLane(upper, UpperBeatOffset);
         ResetLane(lower, LowerBeatOffset);
+        maximumScore = MaximumLaneScore(upper) + MaximumLaneScore(lower);
+    }
+
+    private static int MaximumLaneScore(Lane lane)
+    {
+        int maximum = 0;
+        foreach (var target in lane.Targets)
+        {
+            var tooth = target.Tooth;
+            if (!tooth.NeedsTreatment) continue;
+            maximum += tooth.IsExtraction ? (1 + ExtractionTapCount) * PerfectMultiplier :
+                tooth.IsSustain ? MaxSustainPoints : TreatmentPoints;
+        }
+        return maximum;
     }
 
     private static void ResetLane(Lane lane, double beatOffset)
@@ -952,7 +974,7 @@ public sealed class ToothTreatment : MonoBehaviour
     {
         extractionScored = true;
         bool perfect = extractionPerfectEntry && extractionPerfectHits == ExtractionTapCount;
-        double earned = (1 + extractionHits) * (perfect ? 2 : 1);
+        double earned = (1 + extractionHits) * (perfect ? PerfectMultiplier : 1);
         focusedLane.LastScore = earned;
         Score += earned;
 
@@ -1040,12 +1062,14 @@ public sealed class ToothTreatment : MonoBehaviour
 
     public void FinishSong()
     {
+        ready = false;
         bloodBeatPhase = -1f;
         UpdateBloodDisplay();
         EndFocus();
         CancelHold();
         ClearLaneCues(upper);
         ClearLaneCues(lower);
+        if (!IsTutorial) roundResults?.Show(RoundLost, Score, maximumScore, roundMisses);
     }
 
     public bool IsSalivaWindowQuiet(double wheelProgress, int beats)
@@ -1228,8 +1252,8 @@ public sealed class ToothTreatment : MonoBehaviour
                 closest.Treated = true;
                 closest.Tooth.MarkTreated();
                 visualFeedback?.PlayTool(TreatmentVisualFeedback.Tool.Sickle);
-                Score += 1.0;
-                lane.LastScore = 1.0;
+                Score += TreatmentPoints;
+                lane.LastScore = TreatmentPoints;
                 AddCombo(1);
                 RecordTutorialSuccess();
             }
@@ -1309,6 +1333,7 @@ public sealed class ToothTreatment : MonoBehaviour
             return;
 
         consecutiveMistakes++;
+        roundMisses++;
         visualFeedback?.PlayMiss();
         bloodRecoveryRemaining = bloodRecoveryDelay;
         bloodLevel = RoundLost ? 1f : Mathf.Clamp01(bloodLevel + BloodPerMistake);
@@ -1324,7 +1349,7 @@ public sealed class ToothTreatment : MonoBehaviour
             theeAnimator.ResetTrigger(severe ? TheeMiss : TheeSevereMiss);
             theeAnimator.SetTrigger(severe ? TheeSevereMiss : TheeMiss);
         }
-        if (RoundLost && roundLostLabel != null)
+        if (RoundLost && roundResults == null && roundLostLabel != null)
             roundLostLabel.gameObject.SetActive(true);
     }
 
@@ -1461,7 +1486,7 @@ public sealed class ToothTreatment : MonoBehaviour
             double total = Math.Max(scoredRelease, targetEnd) - Math.Min(scoredPress, lane.TargetStart);
             double accuracy = overlap / total;
             bool perfect = scoredPress == lane.TargetStart && scoredRelease == targetEnd;
-            earned = perfect ? 3.0 : Math.Round(accuracy * 2.0, 2, MidpointRounding.AwayFromZero);
+            earned = perfect ? MaxSustainPoints : Math.Round(accuracy * 2.0, 2, MidpointRounding.AwayFromZero);
 
             bool completed = released && overlap > 0.0 && releasedAt > lane.PressedAt &&
                 lane.PressedAt >= -SustainEarlyPressBeats && lane.PressedAt < targetEnd &&

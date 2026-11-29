@@ -37,7 +37,7 @@ public sealed class TreatmentVisualFeedback : MonoBehaviour
     }
 
     private ToolMotion[] tools;
-    private readonly List<SpriteRenderer> missSprites = new List<SpriteRenderer>();
+    private readonly HashSet<SpriteRenderer> missSprites = new HashSet<SpriteRenderer>();
     private readonly List<Tint> appliedTints = new List<Tint>();
     private float missElapsed = MissTime;
     private Vector3 cameraOffset;
@@ -83,8 +83,11 @@ public sealed class TreatmentVisualFeedback : MonoBehaviour
         if (selected >= 0) PlayTool((Tool)selected);
 
         missSprites.Clear();
+        foreach (var tool in tools)
+            if (tool.Renderer) missSprites.Add(tool.Renderer);
         foreach (var root in gameObject.scene.GetRootGameObjects())
-            missSprites.AddRange(root.GetComponentsInChildren<SpriteRenderer>(true));
+            foreach (var tooth in root.GetComponentsInChildren<ToothDecay>())
+                missSprites.Add(tooth.GetComponent<SpriteRenderer>());
         missElapsed = 0f;
     }
 
@@ -127,7 +130,8 @@ public sealed class TreatmentVisualFeedback : MonoBehaviour
             basis.position += cameraOffset;
         }
 
-        if (Mathf.FloorToInt(phase * 6f) % 2 != 0) return;
+        float flashStrength = Mathf.Sin(phase * Mathf.PI) * 0.42f;
+        if (flashStrength <= 0f) return;
         foreach (var renderer in missSprites)
         {
             if (!renderer || !renderer.enabled || !renderer.gameObject.activeInHierarchy) continue;
@@ -138,7 +142,7 @@ public sealed class TreatmentVisualFeedback : MonoBehaviour
                 Renderer = renderer,
                 Warp = renderer.GetComponent<SpriteWarpRig>(),
                 Original = original,
-                Applied = Color.Lerp(original, red, 0.78f)
+                Applied = Color.Lerp(original, red, flashStrength)
             };
             renderer.color = tint.Applied;
             if (tint.Warp) tint.Warp.Refresh();

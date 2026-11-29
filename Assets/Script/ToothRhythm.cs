@@ -39,6 +39,8 @@ public sealed class ToothRhythm : MonoBehaviour
     [Tooltip("Seconds from the start of the song to the first gameplay beat.")]
     private float firstBeatOffset = 0.504f;
 
+    [SerializeField] private TutorialDialogue tutorialDialogue;
+
     [Header("Countdown")]
     [SerializeField] private GameObject countdownPanel;
     [SerializeField] private TMP_Text countdownText;
@@ -83,6 +85,8 @@ public sealed class ToothRhythm : MonoBehaviour
     private double countdownStartedAt;
     private Vector2 countdownRestPosition;
     private int displayedCountdownNumber;
+
+    internal bool IsShowingTutorialDialogue => tutorialDialogue != null && tutorialDialogue.IsPlaying;
 
     private bool HasOpeningJawIntro => spinJawsOnFirstCountdown && songStartPending;
 
@@ -236,6 +240,8 @@ public sealed class ToothRhythm : MonoBehaviour
         downTooth.localRotation = LowerRotation(lowerBeatOffset) * Quaternion.AngleAxis(fullRotation, Vector3.forward);
     }
 
+    private static void LoadGameplay() => SceneManager.LoadScene(GameMenu.GameplayScene);
+
     private void Update()
     {
         if (countdownActive)
@@ -284,7 +290,10 @@ public sealed class ToothRhythm : MonoBehaviour
             {
                 songFinished = true;
                 songSource.Stop();
-                SceneManager.LoadScene(GameMenu.GameplayScene);
+                treatment.FinishSong();
+                if (salivaTreatment != null) salivaTreatment.ResetTreatment();
+                if (tutorialDialogue == null || !tutorialDialogue.TryPlay(LoadGameplay))
+                    LoadGameplay();
                 return;
             }
         }

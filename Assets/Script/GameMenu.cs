@@ -9,9 +9,13 @@ public sealed class GameMenu : MonoBehaviour
     private const string TitleScene = "MainMenu";
     private const string TutorialScene = "Tutorials";
     internal const string GameplayScene = "Level 1";
+    private const float WarningHoldSeconds = 7f;
+    private const float WarningFadeSeconds = 0.65f;
+    private static bool startupWarningSeen;
 
     [SerializeField] private bool titleScreen;
     [SerializeField] private Button settingsButton;
+    [SerializeField] private CanvasGroup startupWarning;
     [SerializeField] private GameSettingsPanel settingsPrefab;
     [SerializeField] private AudioClip startSound;
     [SerializeField, Range(0f, 1f)] private float startVolume = 0.7f;
@@ -23,6 +27,10 @@ public sealed class GameMenu : MonoBehaviour
     private bool previousListenerPause;
     private bool pausedBySettings;
     private int ignoreStartFrame;
+    private bool showingStartupWarning;
+
+    [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+    private static void ResetStartupWarning() => startupWarningSeen = false;
 
     private void Awake()
     {
@@ -33,11 +41,36 @@ public sealed class GameMenu : MonoBehaviour
         settings.Close();
         settingsButton.onClick.AddListener(OpenSettings);
         ignoreStartFrame = Time.frameCount;
+        if (titleScreen && startupWarning != null)
+        {
+            startupWarning.gameObject.SetActive(!startupWarningSeen);
+            if (!startupWarningSeen) StartCoroutine(ShowStartupWarning());
+        }
+    }
+
+    private IEnumerator ShowStartupWarning()
+    {
+        showingStartupWarning = true;
+        startupWarning.transform.SetAsLastSibling();
+        startupWarning.alpha = 1f;
+        yield return new WaitForSecondsRealtime(WarningHoldSeconds);
+
+        float end = Time.realtimeSinceStartup + WarningFadeSeconds;
+        while (Time.realtimeSinceStartup < end)
+        {
+            startupWarning.alpha = Mathf.Clamp01((end - Time.realtimeSinceStartup) / WarningFadeSeconds);
+            yield return null;
+        }
+
+        startupWarning.gameObject.SetActive(false);
+        startupWarningSeen = true;
+        showingStartupWarning = false;
+        ignoreStartFrame = Time.frameCount;
     }
 
     private void Update()
     {
-        if (sceneChanging || startingGame)
+        if (sceneChanging || startingGame || showingStartupWarning || (rhythm != null && rhythm.IsShowingTutorialDialogue))
             return;
 
         if (Input.GetKeyDown(KeyCode.Escape))
@@ -72,7 +105,8 @@ public sealed class GameMenu : MonoBehaviour
 
     public void OpenSettings()
     {
-        if (sceneChanging || startingGame || settings.gameObject.activeSelf)
+        if (sceneChanging || startingGame || showingStartupWarning || settings.gameObject.activeSelf ||
+            (rhythm != null && rhythm.IsShowingTutorialDialogue))
             return;
 
         if (!titleScreen)
@@ -114,6 +148,8 @@ public sealed class GameMenu : MonoBehaviour
     }
 
     public void ReturnToMainMenu() => LoadScene(TitleScene);
+
+    public void RestartLevel() => LoadScene(SceneManager.GetActiveScene().name);
 
     public void Quit()
     {
