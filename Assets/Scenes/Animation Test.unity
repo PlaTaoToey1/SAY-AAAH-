@@ -122,6 +122,134 @@ NavMeshSettings:
     debug:
       m_Flags: 0
   m_NavMeshData: {fileID: 0}
+--- !u!114 &26208109
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 96631587}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: a74a447f424143e9b7fd0f3be9880698, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  columns: 4
+  rows: 4
+  weight: 0
+  negativePose:
+  - {x: 0, y: 0}
+  - {x: 0, y: 0}
+  - {x: 0, y: 0}
+  - {x: 0, y: 0}
+  - {x: 0, y: 0}
+  - {x: 0, y: 0}
+  - {x: 0, y: 0}
+  - {x: 0, y: 0}
+  - {x: 0, y: 0}
+  - {x: 0, y: 0}
+  - {x: 0, y: 0}
+  - {x: 0, y: 0}
+  - {x: 0, y: 0}
+  - {x: 0, y: 0}
+  - {x: 0, y: 0}
+  - {x: 0, y: 0}
+  positivePose:
+  - {x: 0, y: 0}
+  - {x: 0, y: 0}
+  - {x: 0, y: 0}
+  - {x: 0, y: 0}
+  - {x: 0, y: 0}
+  - {x: 0, y: 0}
+  - {x: 0, y: 0}
+  - {x: 0, y: 0}
+  - {x: 0, y: 0}
+  - {x: 0, y: 0}
+  - {x: 0, y: 0}
+  - {x: 0, y: 0}
+  - {x: 0, y: 0}
+  - {x: 0, y: 0}
+  - {x: 0, y: 0}
+  - {x: 0, y: 0}
+  keyedCage:
+    point00: {x: 0, y: 0}
+    point01: {x: 0, y: 0}
+    point02: {x: 0, y: 0}
+    point03: {x: 0, y: 0}
+    point04: {x: 0, y: 0}
+    point05: {x: 0, y: 0}
+    point06: {x: 0, y: 0}
+    point07: {x: 0, y: 0}
+    point08: {x: 0, y: 0}
+    point09: {x: 0, y: 0}
+    point10: {x: 0, y: 0}
+    point11: {x: 0, y: 0}
+    point12: {x: 0, y: 0}
+    point13: {x: 0, y: 0}
+    point14: {x: 0, y: 0}
+    point15: {x: 0, y: 0}
+  warpPose: 0
+  poseBanks:
+  - poses:
+    - columns: 4
+      rows: 4
+      points:
+      - {x: 0, y: 0}
+      - {x: 0, y: 0}
+      - {x: 0, y: 0}
+      - {x: 0, y: 0}
+      - {x: 0, y: 0}
+      - {x: 0, y: 0}
+      - {x: 0, y: 0}
+      - {x: 0.02650395, y: -0.0053006317}
+      - {x: 0, y: 0}
+      - {x: 0, y: 0}
+      - {x: 0.050357915, y: 0.037105832}
+      - {x: 0.04063972, y: 0.026504051}
+      - {x: -0.020102143, y: 0.028896883}
+      - {x: 0.00000035762787, y: 0.05554665}
+      - {x: 0.00000048428774, y: 0.062279336}
+      - {x: -0.043764777, y: 0.026931327}
+  - poses:
+    - columns: 4
+      rows: 4
+      points:
+      - {x: 0, y: 0}
+      - {x: 0, y: 0}
+      - {x: 0, y: 0}
+      - {x: 0, y: 0}
+      - {x: 0, y: 0}
+      - {x: 0, y: 0}
+      - {x: 0, y: 0}
+      - {x: 0, y: 0}
+      - {x: 0, y: 0}
+      - {x: 0, y: 0}
+      - {x: 0, y: 0}
+      - {x: 0, y: 0}
+      - {x: 0, y: 0}
+      - {x: 0, y: 0}
+      - {x: 0, y: 0}
+      - {x: 0, y: 0}
+    - columns: 4
+      rows: 4
+      points:
+      - {x: 0, y: 0}
+      - {x: 0, y: 0}
+      - {x: 0, y: 0}
+      - {x: 0, y: 0}
+      - {x: 0, y: 0}
+      - {x: 0, y: 0}
+      - {x: 0, y: 0}
+      - {x: 0, y: 0}
+      - {x: 0, y: 0}
+      - {x: 0, y: 0}
+      - {x: 0.11310201, y: 0.02030059}
+      - {x: -0.000000022351742, y: 0.000000007450581}
+      - {x: 0, y: 0}
+      - {x: 0.0116004795, y: 0.08410165}
+      - {x: 0.014500283, y: 0.092801794}
+      - {x: 0.06960134, y: 0.058001116}
+  linkedMask: {fileID: 0}
 --- !u!1 &59642977 stripped
 GameObject:
   m_CorrespondingSourceObject: {fileID: 2322928824496211909, guid: 23aaf05af93c26e4280a846cd3b7ef31, type: 3}
@@ -249,6 +377,65 @@ MonoBehaviour:
       - {x: 0.0028042553, y: 0.03223258}
       - {x: 0.0018447933, y: 0.020677505}
       - {x: -0.00000017834827, y: 0.0000030957162}
+  - poses:
+    - columns: 4
+      rows: 4
+      points:
+      - {x: 0, y: 0}
+      - {x: 0.0038512778, y: 0.00901538}
+      - {x: 0.0044084643, y: 0.0045080176}
+      - {x: 0.0017561344, y: 0.0017920407}
+      - {x: 0.000622604, y: 0.0024994807}
+      - {x: 0.018042728, y: 0.042558007}
+      - {x: 0.0133639015, y: 0.015078642}
+      - {x: 0.006906824, y: 0.0067396527}
+      - {x: 0.00033230038, y: 0.0061115157}
+      - {x: 0.026857525, y: 0.056657728}
+      - {x: 0.011172675, y: 0.025351148}
+      - {x: 0.0040769577, y: 0.003972288}
+      - {x: 5.820766e-11, y: 0.0037551466}
+      - {x: 0.027918871, y: 0.014083467}
+      - {x: 0.015787601, y: 0.025233127}
+      - {x: 0.000000007450581, y: 0.000000007450581}
+  - poses:
+    - columns: 4
+      rows: 4
+      points:
+      - {x: 0, y: 0}
+      - {x: 0, y: 0}
+      - {x: 0, y: 0}
+      - {x: 0, y: 0}
+      - {x: 0, y: 0}
+      - {x: 0, y: 0}
+      - {x: 0, y: 0}
+      - {x: 0, y: 0}
+      - {x: 0, y: 0}
+      - {x: 0, y: 0}
+      - {x: 0, y: 0}
+      - {x: 0, y: 0}
+      - {x: 0, y: 0}
+      - {x: 0, y: 0}
+      - {x: 0, y: 0}
+      - {x: 0, y: 0}
+    - columns: 4
+      rows: 4
+      points:
+      - {x: 0, y: 0}
+      - {x: 0, y: 0}
+      - {x: 0, y: 0}
+      - {x: 0, y: 0}
+      - {x: 0, y: 0}
+      - {x: 0, y: 0}
+      - {x: 0, y: 0}
+      - {x: 0, y: 0}
+      - {x: 0, y: 0}
+      - {x: 0.008700572, y: 0.0406009}
+      - {x: 0.0000003054738, y: 0.0290008}
+      - {x: 0.000000014901161, y: 0.000000031664968}
+      - {x: 0, y: 0}
+      - {x: 0, y: 0.0000000037252903}
+      - {x: 0, y: 0.000000011175871}
+      - {x: 0, y: 0}
   linkedMask: {fileID: 0}
 --- !u!114 &59642982
 MonoBehaviour:
@@ -357,6 +544,65 @@ MonoBehaviour:
       - {x: -0.0010183329, y: 0.020621182}
       - {x: 0.00011145373, y: 0.026885567}
       - {x: 0.00003810323, y: 0.00012444519}
+  - poses:
+    - columns: 4
+      rows: 4
+      points:
+      - {x: 0, y: 0}
+      - {x: -0.001325042, y: 0.017605856}
+      - {x: -0.0029460199, y: 0.04192294}
+      - {x: 2.3283064e-10, y: -0.000000014901161}
+      - {x: 0, y: 0}
+      - {x: -0.0016389146, y: 0.040694863}
+      - {x: -0.01909925, y: 0.06347003}
+      - {x: -0.00000015087426, y: -0.00000011175871}
+      - {x: 0, y: 0.00000006332244}
+      - {x: 0.0027609468, y: 0.050714567}
+      - {x: -0.0075098723, y: 0.06434527}
+      - {x: 0, y: -0.000000014901161}
+      - {x: 0, y: 7.1054274e-15}
+      - {x: 0, y: 0.016854566}
+      - {x: 0, y: 0.006666422}
+      - {x: 0, y: 0}
+  - poses:
+    - columns: 4
+      rows: 4
+      points:
+      - {x: 0, y: 0}
+      - {x: 0, y: 0}
+      - {x: 0, y: 0}
+      - {x: 0, y: 0}
+      - {x: 0, y: 0}
+      - {x: 0, y: 0}
+      - {x: 0, y: 0}
+      - {x: 0, y: 0}
+      - {x: 0, y: 0}
+      - {x: 0, y: 0}
+      - {x: 0, y: 0}
+      - {x: 0, y: 0}
+      - {x: 0, y: 0}
+      - {x: 0, y: 0}
+      - {x: 0, y: 0}
+      - {x: 0, y: 0}
+    - columns: 4
+      rows: 4
+      points:
+      - {x: 0, y: 0}
+      - {x: 0, y: 0}
+      - {x: 0, y: 0}
+      - {x: 0, y: 0}
+      - {x: 0, y: 0}
+      - {x: 0, y: 0}
+      - {x: 0, y: 0}
+      - {x: 0, y: 0}
+      - {x: 0, y: 0}
+      - {x: 0.00000043213367, y: 0.04060089}
+      - {x: -0.011600673, y: 0.052201062}
+      - {x: 0, y: 0}
+      - {x: 0, y: 0}
+      - {x: 0, y: -0.000000022351742}
+      - {x: 0, y: 0}
+      - {x: 0, y: 0}
   linkedMask: {fileID: 0}
 --- !u!114 &59642983
 MonoBehaviour:
@@ -465,6 +711,65 @@ MonoBehaviour:
       - {x: -0.003060555, y: -0.010002136}
       - {x: -0.000036660582, y: -0.00010917708}
       - {x: 0.0000000037252903, y: 0}
+  - poses:
+    - columns: 4
+      rows: 4
+      points:
+      - {x: -0.00085937255, y: 0.004036002}
+      - {x: -0.012285814, y: 0.048949584}
+      - {x: 0.00011183985, y: 0.00050924363}
+      - {x: -0.000000003608875, y: -0.00000005197944}
+      - {x: -0.0019890787, y: 0.011829624}
+      - {x: 0.003071323, y: 0.0466364}
+      - {x: 0.02536422, y: 0.010186598}
+      - {x: -0.000000014901161, y: 0.000000009313226}
+      - {x: -0.0009397699, y: 0.006917376}
+      - {x: 0.014897488, y: 0.07901026}
+      - {x: 0.021044329, y: 0.037574567}
+      - {x: 0, y: 0.00000011920929}
+      - {x: 0.000005505455, y: 0.000011591241}
+      - {x: 0.0004627034, y: 0.0012358874}
+      - {x: 0, y: -0.000000007450581}
+      - {x: 0, y: 0}
+  - poses:
+    - columns: 4
+      rows: 4
+      points:
+      - {x: 0, y: 0}
+      - {x: 0, y: 0}
+      - {x: 0, y: 0}
+      - {x: 0, y: 0}
+      - {x: 0, y: 0}
+      - {x: 0, y: 0}
+      - {x: 0, y: 0}
+      - {x: 0, y: 0}
+      - {x: 0, y: 0}
+      - {x: 0, y: 0}
+      - {x: 0, y: 0}
+      - {x: 0, y: 0}
+      - {x: 0, y: 0}
+      - {x: 0, y: 0}
+      - {x: 0, y: 0}
+      - {x: 0, y: 0}
+    - columns: 4
+      rows: 4
+      points:
+      - {x: 0, y: 0}
+      - {x: 0, y: 0}
+      - {x: 0, y: 0}
+      - {x: 0, y: 0}
+      - {x: 0, y: 0}
+      - {x: 0, y: 0}
+      - {x: 0.013179839, y: 0.086767785}
+      - {x: 0, y: -0.000000007450581}
+      - {x: 0, y: 0}
+      - {x: 0.016882211, y: 0.051164716}
+      - {x: 0, y: 0}
+      - {x: 0, y: 0}
+      - {x: 0, y: 0}
+      - {x: 0, y: 0}
+      - {x: 0, y: 0}
+      - {x: 0, y: 0}
   linkedMask: {fileID: 0}
 --- !u!114 &59642984
 MonoBehaviour:
@@ -573,6 +878,65 @@ MonoBehaviour:
       - {x: -0.0021856448, y: -0.040967688}
       - {x: 0.00013700363, y: -0.016419975}
       - {x: 0.00000033828837, y: -0.000040572137}
+  - poses:
+    - columns: 4
+      rows: 4
+      points:
+      - {x: 0, y: 0}
+      - {x: -0.0015503033, y: 0.024803914}
+      - {x: -0.0024157155, y: 0.023031598}
+      - {x: 2.3283064e-10, y: -0.0000000018626451}
+      - {x: 0, y: 0}
+      - {x: 0.023084149, y: 0.06629743}
+      - {x: -0.0032417744, y: 0.03736258}
+      - {x: -6.9849193e-10, y: 0.0000000037252903}
+      - {x: 0, y: 0}
+      - {x: 0.01767908, y: 0.08301855}
+      - {x: 0.023118243, y: 0.10100066}
+      - {x: 0.000000007450581, y: 0.000000007450581}
+      - {x: 0, y: 0}
+      - {x: -0.00015506148, y: 0.011310816}
+      - {x: -0.0004899185, y: 0.008274503}
+      - {x: -2.3283064e-10, y: 0.0000000018626451}
+  - poses:
+    - columns: 4
+      rows: 4
+      points:
+      - {x: 0, y: 0}
+      - {x: 0, y: 0}
+      - {x: 0, y: 0}
+      - {x: 0, y: 0}
+      - {x: 0, y: 0}
+      - {x: 0, y: 0}
+      - {x: 0, y: 0}
+      - {x: 0, y: 0}
+      - {x: 0, y: 0}
+      - {x: 0, y: 0}
+      - {x: 0, y: 0}
+      - {x: 0, y: 0}
+      - {x: 0, y: 0}
+      - {x: 0, y: 0}
+      - {x: 0, y: 0}
+      - {x: 0, y: 0}
+    - columns: 4
+      rows: 4
+      points:
+      - {x: 0, y: 0}
+      - {x: 0, y: 0}
+      - {x: 0, y: 0}
+      - {x: 0, y: 0}
+      - {x: 0, y: 0}
+      - {x: 0.0042209923, y: 0.04220595}
+      - {x: -0.0042209774, y: 0.06752931}
+      - {x: 0, y: 0.0000000037252903}
+      - {x: 0, y: 0}
+      - {x: 0.008441463, y: 0.054867797}
+      - {x: 0.00422059, y: 0.050647072}
+      - {x: 0, y: -0.000000014901161}
+      - {x: 0, y: 0}
+      - {x: 0, y: -0.000000014901161}
+      - {x: 0, y: -0.000000044703484}
+      - {x: 0, y: 0}
   linkedMask: {fileID: 0}
 --- !u!1 &88423990
 GameObject:
@@ -614,6 +978,10 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 0}
     m_Modifications:
+    - target: {fileID: -9031362741009592876, guid: 23aaf05af93c26e4280a846cd3b7ef31, type: 3}
+      propertyPath: m_IsActive
+      value: 1
+      objectReference: {fileID: 0}
     - target: {fileID: -8653719598885068355, guid: 23aaf05af93c26e4280a846cd3b7ef31, type: 3}
       propertyPath: m_Name
       value: Character_Sean
@@ -670,6 +1038,18 @@ PrefabInstance:
       propertyPath: m_LocalEulerAnglesHint.z
       value: 0
       objectReference: {fileID: 0}
+    - target: {fileID: -6335449215273814475, guid: 23aaf05af93c26e4280a846cd3b7ef31, type: 3}
+      propertyPath: m_LocalPosition.x
+      value: 0.874
+      objectReference: {fileID: 0}
+    - target: {fileID: -6335449215273814475, guid: 23aaf05af93c26e4280a846cd3b7ef31, type: 3}
+      propertyPath: m_LocalPosition.y
+      value: 20.484
+      objectReference: {fileID: 0}
+    - target: {fileID: -5699199505470409080, guid: 23aaf05af93c26e4280a846cd3b7ef31, type: 3}
+      propertyPath: m_IsActive
+      value: 0
+      objectReference: {fileID: 0}
     - target: {fileID: -4775794408519304199, guid: 23aaf05af93c26e4280a846cd3b7ef31, type: 3}
       propertyPath: m_Enabled
       value: 0
@@ -682,8 +1062,16 @@ PrefabInstance:
       propertyPath: m_Enabled
       value: 0
       objectReference: {fileID: 0}
+    - target: {fileID: 5542754098101826919, guid: 23aaf05af93c26e4280a846cd3b7ef31, type: 3}
+      propertyPath: m_Enabled
+      value: 1
+      objectReference: {fileID: 0}
     - target: {fileID: 7055638581100794786, guid: 23aaf05af93c26e4280a846cd3b7ef31, type: 3}
       propertyPath: m_Enabled
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 7918879881808523886, guid: 23aaf05af93c26e4280a846cd3b7ef31, type: 3}
+      propertyPath: m_IsActive
       value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 8199977921717883165, guid: 23aaf05af93c26e4280a846cd3b7ef31, type: 3}
@@ -730,16 +1118,16 @@ PrefabInstance:
       addedObject: {fileID: 59642981}
     - targetCorrespondingSourceObject: {fileID: -1809868673912480148, guid: 23aaf05af93c26e4280a846cd3b7ef31, type: 3}
       insertIndex: -1
-      addedObject: {fileID: 96631593}
-    - targetCorrespondingSourceObject: {fileID: -1809868673912480148, guid: 23aaf05af93c26e4280a846cd3b7ef31, type: 3}
+      addedObject: {fileID: 96631596}
+    - targetCorrespondingSourceObject: {fileID: -6658201745194227187, guid: 23aaf05af93c26e4280a846cd3b7ef31, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 26208109}
+    - targetCorrespondingSourceObject: {fileID: 4351032327091984621, guid: 23aaf05af93c26e4280a846cd3b7ef31, type: 3}
       insertIndex: -1
       addedObject: {fileID: 96631594}
-    - targetCorrespondingSourceObject: {fileID: -6658201745194227187, guid: 23aaf05af93c26e4280a846cd3b7ef31, type: 3}
+    - targetCorrespondingSourceObject: {fileID: -2772588540055107469, guid: 23aaf05af93c26e4280a846cd3b7ef31, type: 3}
       insertIndex: -1
-      addedObject: {fileID: 96631589}
-    - targetCorrespondingSourceObject: {fileID: -6658201745194227187, guid: 23aaf05af93c26e4280a846cd3b7ef31, type: 3}
-      insertIndex: -1
-      addedObject: {fileID: 96631588}
+      addedObject: {fileID: 96631593}
   m_SourcePrefab: {fileID: 4843985084834002234, guid: 23aaf05af93c26e4280a846cd3b7ef31, type: 3}
 --- !u!4 &96631586 stripped
 Transform:
@@ -751,96 +1139,16 @@ GameObject:
   m_CorrespondingSourceObject: {fileID: -6658201745194227187, guid: 23aaf05af93c26e4280a846cd3b7ef31, type: 3}
   m_PrefabInstance: {fileID: 96631585}
   m_PrefabAsset: {fileID: 0}
---- !u!95 &96631588
-Animator:
-  serializedVersion: 5
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
+--- !u!1 &96631588 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: -2772588540055107469, guid: 23aaf05af93c26e4280a846cd3b7ef31, type: 3}
+  m_PrefabInstance: {fileID: 96631585}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 96631587}
-  m_Enabled: 1
-  m_Avatar: {fileID: 0}
-  m_Controller: {fileID: 9100000, guid: 1af1f32712e62a449ac4b14353996c53, type: 2}
-  m_CullingMode: 0
-  m_UpdateMode: 0
-  m_ApplyRootMotion: 0
-  m_LinearVelocityBlending: 0
-  m_StabilizeFeet: 0
-  m_WarningMessage: 
-  m_HasTransformHierarchy: 1
-  m_AllowConstantClipSamplingOptimization: 1
-  m_KeepAnimatorStateOnDisable: 0
-  m_WriteDefaultValuesOnDisable: 0
---- !u!114 &96631589
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
+--- !u!1 &96631589 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 4351032327091984621, guid: 23aaf05af93c26e4280a846cd3b7ef31, type: 3}
+  m_PrefabInstance: {fileID: 96631585}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 96631587}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: a74a447f424143e9b7fd0f3be9880698, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: 
-  columns: 4
-  rows: 4
-  weight: 0
-  negativePose:
-  - {x: 0, y: 0}
-  - {x: 0, y: 0}
-  - {x: 0, y: 0}
-  - {x: 0, y: 0}
-  - {x: 0, y: 0}
-  - {x: 0, y: 0}
-  - {x: 0, y: 0}
-  - {x: 0, y: 0}
-  - {x: 0, y: 0}
-  - {x: 0, y: 0}
-  - {x: 0, y: 0}
-  - {x: 0, y: 0}
-  - {x: 0, y: 0}
-  - {x: 0, y: 0}
-  - {x: 0, y: 0}
-  - {x: 0, y: 0}
-  positivePose:
-  - {x: 0, y: 0}
-  - {x: 0, y: 0}
-  - {x: 0, y: 0}
-  - {x: 0, y: 0}
-  - {x: 0, y: 0}
-  - {x: 0, y: 0}
-  - {x: 0, y: 0}
-  - {x: 0, y: 0}
-  - {x: 0, y: 0}
-  - {x: 0, y: 0}
-  - {x: 0, y: 0}
-  - {x: 0, y: 0}
-  - {x: 0, y: 0}
-  - {x: 0, y: 0}
-  - {x: 0, y: 0}
-  - {x: 0, y: 0}
-  keyedCage:
-    point00: {x: 0, y: 0}
-    point01: {x: 0, y: 0}
-    point02: {x: 0, y: 0}
-    point03: {x: 0, y: 0}
-    point04: {x: 0, y: 0}
-    point05: {x: 0, y: 0}
-    point06: {x: 0, y: 0}
-    point07: {x: 0, y: 0}
-    point08: {x: 0, y: 0}
-    point09: {x: 0, y: 0}
-    point10: {x: 0, y: 0}
-    point11: {x: 0, y: 0}
-    point12: {x: 0, y: 0}
-    point13: {x: 0, y: 0}
-    point14: {x: 0, y: 0}
-    point15: {x: 0, y: 0}
-  warpPose: 0
-  poseBanks: []
-  linkedMask: {fileID: 271190622}
 --- !u!1 &96631590 stripped
 GameObject:
   m_CorrespondingSourceObject: {fileID: -8653719598885068355, guid: 23aaf05af93c26e4280a846cd3b7ef31, type: 3}
@@ -869,6 +1177,205 @@ MonoBehaviour:
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 96631588}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: a74a447f424143e9b7fd0f3be9880698, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  columns: 4
+  rows: 4
+  weight: 0
+  negativePose:
+  - {x: 0, y: 0}
+  - {x: 0, y: 0}
+  - {x: 0, y: 0}
+  - {x: 0, y: 0}
+  - {x: 0, y: 0}
+  - {x: 0, y: 0}
+  - {x: 0, y: 0}
+  - {x: 0, y: 0}
+  - {x: 0, y: 0}
+  - {x: 0, y: 0}
+  - {x: 0, y: 0}
+  - {x: 0, y: 0}
+  - {x: 0, y: 0}
+  - {x: 0, y: 0}
+  - {x: 0, y: 0}
+  - {x: 0, y: 0}
+  positivePose:
+  - {x: 0, y: 0}
+  - {x: 0, y: 0}
+  - {x: 0, y: 0}
+  - {x: 0, y: 0}
+  - {x: 0, y: 0}
+  - {x: 0, y: 0}
+  - {x: 0, y: 0}
+  - {x: 0, y: 0}
+  - {x: 0, y: 0}
+  - {x: 0, y: 0}
+  - {x: 0, y: 0}
+  - {x: 0, y: 0}
+  - {x: 0, y: 0}
+  - {x: 0, y: 0}
+  - {x: 0, y: 0}
+  - {x: 0, y: 0}
+  keyedCage:
+    point00: {x: 0, y: 0}
+    point01: {x: 0, y: 0}
+    point02: {x: 0, y: 0}
+    point03: {x: 0, y: 0}
+    point04: {x: 0, y: 0}
+    point05: {x: 0, y: 0}
+    point06: {x: 0, y: 0}
+    point07: {x: 0, y: 0}
+    point08: {x: 0, y: 0}
+    point09: {x: 0, y: 0}
+    point10: {x: 0, y: 0}
+    point11: {x: 0, y: 0}
+    point12: {x: 0, y: 0}
+    point13: {x: 0, y: 0}
+    point14: {x: 0, y: 0}
+    point15: {x: 0, y: 0}
+  warpPose: 0
+  poseBanks:
+  - poses:
+    - columns: 4
+      rows: 4
+      points:
+      - {x: 0, y: 0}
+      - {x: 0, y: 0}
+      - {x: 0, y: 0}
+      - {x: 0, y: 0}
+      - {x: 0.036884308, y: 0.15491033}
+      - {x: 0.03319516, y: 0.12171513}
+      - {x: 0.022129953, y: 0.055324998}
+      - {x: 0, y: 0.000000033527613}
+      - {x: 0.06270227, y: 0.1770404}
+      - {x: 0.029507704, y: 0.1401572}
+      - {x: 0.014753297, y: 0.03319516}
+      - {x: 0, y: -0.000000007450581}
+      - {x: 0.11802745, y: 0.15859884}
+      - {x: 0.044260543, y: 0.16228637}
+      - {x: 0.03688383, y: 0.03319499}
+      - {x: 0, y: 0.000000014901161}
+  linkedMask: {fileID: 0}
+--- !u!114 &96631594
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 96631589}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: a74a447f424143e9b7fd0f3be9880698, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  columns: 4
+  rows: 4
+  weight: 0
+  negativePose:
+  - {x: 0, y: 0}
+  - {x: 0, y: 0}
+  - {x: 0, y: 0}
+  - {x: 0, y: 0}
+  - {x: 0, y: 0}
+  - {x: 0, y: 0}
+  - {x: 0, y: 0}
+  - {x: 0, y: 0}
+  - {x: 0, y: 0}
+  - {x: 0, y: 0}
+  - {x: 0, y: 0}
+  - {x: 0, y: 0}
+  - {x: 0, y: 0}
+  - {x: 0, y: 0}
+  - {x: 0, y: 0}
+  - {x: 0, y: 0}
+  positivePose:
+  - {x: 0, y: 0}
+  - {x: 0, y: 0}
+  - {x: 0, y: 0}
+  - {x: 0, y: 0}
+  - {x: 0, y: 0}
+  - {x: 0, y: 0}
+  - {x: 0, y: 0}
+  - {x: 0, y: 0}
+  - {x: 0, y: 0}
+  - {x: 0, y: 0}
+  - {x: 0, y: 0}
+  - {x: 0, y: 0}
+  - {x: 0, y: 0}
+  - {x: 0, y: 0}
+  - {x: 0, y: 0}
+  - {x: 0, y: 0}
+  keyedCage:
+    point00: {x: 0, y: 0}
+    point01: {x: 0, y: 0}
+    point02: {x: 0, y: 0}
+    point03: {x: 0, y: 0}
+    point04: {x: 0, y: 0}
+    point05: {x: 0, y: 0}
+    point06: {x: 0, y: 0}
+    point07: {x: 0, y: 0}
+    point08: {x: 0, y: 0}
+    point09: {x: 0, y: 0}
+    point10: {x: 0, y: 0}
+    point11: {x: 0, y: 0}
+    point12: {x: 0, y: 0}
+    point13: {x: 0, y: 0}
+    point14: {x: 0, y: 0}
+    point15: {x: 0, y: 0}
+  warpPose: 0
+  poseBanks:
+  - poses:
+    - columns: 4
+      rows: 4
+      points:
+      - {x: 0, y: 0}
+      - {x: 0, y: 0}
+      - {x: 0, y: 0}
+      - {x: 0.0053427815, y: 0.12822771}
+      - {x: 0, y: 0}
+      - {x: 0.010686174, y: 0.032056704}
+      - {x: -0.005342528, y: 0.042742487}
+      - {x: -0.026713789, y: 0.117542565}
+      - {x: 0, y: 0}
+      - {x: -0.0056211352, y: 0.033728987}
+      - {x: 0.011243165, y: 0.068342045}
+      - {x: 0.00000017881393, y: 0.11219974}
+      - {x: 0, y: 0}
+      - {x: 0, y: 0}
+      - {x: 0.01012823, y: 0.047807343}
+      - {x: 0.00000017881393, y: 0.08548547}
+  linkedMask: {fileID: 0}
+--- !u!95 &96631595
+Animator:
+  serializedVersion: 5
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 96631590}
+  m_Enabled: 1
+  m_Avatar: {fileID: 0}
+  m_Controller: {fileID: 9100000, guid: cd5266c64d2d1bb4ba0849ef7858ca7b, type: 2}
+  m_CullingMode: 0
+  m_UpdateMode: 0
+  m_ApplyRootMotion: 0
+  m_LinearVelocityBlending: 0
+  m_StabilizeFeet: 0
+  m_WarningMessage: 
+  m_HasTransformHierarchy: 1
+  m_AllowConstantClipSamplingOptimization: 1
+  m_KeepAnimatorStateOnDisable: 0
+  m_WriteDefaultValuesOnDisable: 0
+--- !u!114 &96631596
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 96631591}
   m_Enabled: 1
   m_EditorHideFlags: 0
@@ -930,50 +1437,67 @@ MonoBehaviour:
     point14: {x: 0, y: 0}
     point15: {x: 0, y: 0}
   warpPose: 0
-  poseBanks: []
-  linkedMask: {fileID: 1354251306}
---- !u!95 &96631594
-Animator:
-  serializedVersion: 5
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 96631591}
-  m_Enabled: 1
-  m_Avatar: {fileID: 0}
-  m_Controller: {fileID: 9100000, guid: 6435b9c8b399adb4390f3a9228171dc4, type: 2}
-  m_CullingMode: 0
-  m_UpdateMode: 0
-  m_ApplyRootMotion: 0
-  m_LinearVelocityBlending: 0
-  m_StabilizeFeet: 0
-  m_WarningMessage: 
-  m_HasTransformHierarchy: 1
-  m_AllowConstantClipSamplingOptimization: 1
-  m_KeepAnimatorStateOnDisable: 0
-  m_WriteDefaultValuesOnDisable: 0
---- !u!95 &96631595
-Animator:
-  serializedVersion: 5
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 96631590}
-  m_Enabled: 1
-  m_Avatar: {fileID: 0}
-  m_Controller: {fileID: 9100000, guid: cd5266c64d2d1bb4ba0849ef7858ca7b, type: 2}
-  m_CullingMode: 0
-  m_UpdateMode: 0
-  m_ApplyRootMotion: 0
-  m_LinearVelocityBlending: 0
-  m_StabilizeFeet: 0
-  m_WarningMessage: 
-  m_HasTransformHierarchy: 1
-  m_AllowConstantClipSamplingOptimization: 1
-  m_KeepAnimatorStateOnDisable: 0
-  m_WriteDefaultValuesOnDisable: 0
+  poseBanks:
+  - poses:
+    - columns: 4
+      rows: 4
+      points:
+      - {x: 0, y: 0}
+      - {x: 0, y: 0}
+      - {x: 0, y: 0}
+      - {x: 0, y: 0}
+      - {x: 0, y: 0}
+      - {x: 0, y: 0}
+      - {x: -0.028890878, y: -0.041892752}
+      - {x: 0.000000018626451, y: 0}
+      - {x: 0, y: 0}
+      - {x: 0, y: 0}
+      - {x: 0.049115762, y: 0.02889122}
+      - {x: 0, y: -0.0000000037252903}
+      - {x: 0, y: 0}
+      - {x: 0.027447037, y: 0.049115427}
+      - {x: 0.037559636, y: 0.07511784}
+      - {x: 0.0736735, y: 0.09534235}
+  - poses:
+    - columns: 4
+      rows: 4
+      points:
+      - {x: 0, y: 0}
+      - {x: 0, y: 0}
+      - {x: 0, y: 0}
+      - {x: 0, y: 0}
+      - {x: 0, y: 0}
+      - {x: 0, y: 0}
+      - {x: 0, y: 0}
+      - {x: 0, y: 0}
+      - {x: 0, y: 0}
+      - {x: 0, y: 0}
+      - {x: 0, y: 0}
+      - {x: 0, y: 0}
+      - {x: 0, y: 0}
+      - {x: 0, y: 0}
+      - {x: 0, y: 0}
+      - {x: 0, y: 0}
+    - columns: 4
+      rows: 4
+      points:
+      - {x: 0, y: 0}
+      - {x: 0, y: 0}
+      - {x: 0, y: 0}
+      - {x: 0, y: 0}
+      - {x: 0, y: 0}
+      - {x: 0, y: 0}
+      - {x: 0, y: 0}
+      - {x: 0, y: 0}
+      - {x: 0, y: 0}
+      - {x: 0, y: 0}
+      - {x: 0.037701845, y: 0.040600516}
+      - {x: -0.017399803, y: 0.02030002}
+      - {x: 0, y: 0}
+      - {x: 0, y: 0}
+      - {x: 0, y: 0.000000011175871}
+      - {x: 0, y: 0.000000009313226}
+  linkedMask: {fileID: 0}
 --- !u!1 &102439346
 GameObject:
   m_ObjectHideFlags: 0
@@ -1079,16 +1603,16 @@ SpriteRenderer:
   m_SortingLayerID: 0
   m_SortingLayer: 0
   m_SortingOrder: 7
-  m_Sprite: {fileID: 5732918538601223601, guid: 23aaf05af93c26e4280a846cd3b7ef31, type: 3}
+  m_Sprite: {fileID: 6097771035072390715, guid: 23aaf05af93c26e4280a846cd3b7ef31, type: 3}
   m_Color: {r: 1, g: 1, b: 1, a: 1}
   m_FlipX: 0
   m_FlipY: 0
   m_DrawMode: 0
-  m_Size: {x: 0.27, y: 0.24}
+  m_Size: {x: 0.23, y: 0.18}
   m_AdaptiveModeThreshold: 0.5
   m_SpriteTileMode: 0
   m_WasSpriteAssigned: 1
-  m_MaskInteraction: 1
+  m_MaskInteraction: 0
   m_SpriteSortPoint: 0
 --- !u!1 &271190620
 GameObject:
@@ -3157,16 +3681,16 @@ SpriteRenderer:
   m_SortingLayerID: 0
   m_SortingLayer: 0
   m_SortingOrder: 9
-  m_Sprite: {fileID: -6858866360566844191, guid: 23aaf05af93c26e4280a846cd3b7ef31, type: 3}
+  m_Sprite: {fileID: -1838498570720906968, guid: 23aaf05af93c26e4280a846cd3b7ef31, type: 3}
   m_Color: {r: 1, g: 1, b: 1, a: 1}
   m_FlipX: 0
   m_FlipY: 0
   m_DrawMode: 0
-  m_Size: {x: 0.29, y: 0.22}
+  m_Size: {x: 0.21, y: 0.14}
   m_AdaptiveModeThreshold: 0.5
   m_SpriteTileMode: 0
   m_WasSpriteAssigned: 1
-  m_MaskInteraction: 1
+  m_MaskInteraction: 0
   m_SpriteSortPoint: 0
 --- !u!1 &1196773031 stripped
 GameObject:
