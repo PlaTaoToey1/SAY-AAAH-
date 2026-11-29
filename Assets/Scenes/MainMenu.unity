@@ -290,6 +290,7 @@ GameObject:
   - component: {fileID: 554362600}
   - component: {fileID: 554362599}
   - component: {fileID: 2440002400}
+  - component: {fileID: 2440002500}
   m_Layer: 5
   m_Name: Canvas
   m_TagString: Untagged
@@ -1478,6 +1479,34 @@ MonoBehaviour:
   settingsPrefab: {fileID: 2440001005, guid: 7d129e255fa446729a8659c56ead936c, type: 3}
   startSound: {fileID: 8300000, guid: ee52971abd034641b565f256de9cccdb, type: 3}
   startVolume: 0.7
+--- !u!114 &2440002500
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 554362598}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 5516c62e035046c698d17db08fb7b331, type: 3}
+  m_Name:
+  m_EditorClassIdentifier:
+  logoUp: {fileID: 259767757}
+  logoDown: {fileID: 724286559}
+  titleText:
+  - {fileID: 1072723514}
+  - {fileID: 2115476368}
+  - {fileID: 766177322}
+  startPrompt: {fileID: 2440002100}
+  settingsButton: {fileID: 1709947117}
+  biteSeconds: 0.32
+  scatterSeconds: 0.28
+  zoomSeconds: 0.62
+  upperBiteTravel: 207
+  lowerBiteTravel: 165
+  zoomScale: 6
+  zoomFocus: {x: 0, y: -64}
+  biteSound: {fileID: 0}
 --- !u!1660057539 &9223372036854775807
 SceneRoots:
   m_ObjectHideFlags: 0

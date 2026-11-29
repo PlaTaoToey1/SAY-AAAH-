@@ -27074,7 +27074,7 @@ GameObject:
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
-  m_IsActive: 0
+  m_IsActive: 1
 --- !u!224 &2430000001
 RectTransform:
   m_ObjectHideFlags: 0
@@ -27955,12 +27955,15 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 873a45b2f28a47d984f313d8f1ebbe17, type: 3}
-  m_Name:
-  m_EditorClassIdentifier:
+  m_Name: 
+  m_EditorClassIdentifier: 
   saliva: {fileID: 293021991}
   exclamation: {fileID: 511081298}
-  risePerBeat: 70
+  risePerBeat: 60
   suctionPerBeat: 70
+  warningSound: {fileID: 0}
+  salivaRiseSound: {fileID: 0}
+  suctionSpaceSound: {fileID: 0}
 --- !u!1660057539 &9223372036854775807
 SceneRoots:
   m_ObjectHideFlags: 0

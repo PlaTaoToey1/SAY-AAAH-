@@ -11075,6 +11075,7 @@ MonoBehaviour:
   countdownPanel: {fileID: 342442895}
   countdownText: {fileID: 1809290346}
   countdownBounceHeight: 24
+  spinJawsOnFirstCountdown: 1
 --- !u!82 &1943765735
 AudioSource:
   m_ObjectHideFlags: 0
@@ -28040,7 +28041,7 @@ MonoBehaviour:
   m_EditorClassIdentifier:
   saliva: {fileID: 293021991}
   exclamation: {fileID: 511081298}
-  risePerBeat: 70
+  risePerBeat: 60
   suctionPerBeat: 70
 --- !u!1660057539 &9223372036854775807
 SceneRoots:

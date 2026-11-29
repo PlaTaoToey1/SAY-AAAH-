@@ -1,3 +1,4 @@
+using System.Collections;
 using UnityEngine;
 using UnityEngine.EventSystems;
 using UnityEngine.SceneManagement;
@@ -6,7 +7,8 @@ using UnityEngine.UI;
 public sealed class GameMenu : MonoBehaviour
 {
     private const string TitleScene = "MainMenu";
-    private const string GameplayScene = "Level 1";
+    private const string TutorialScene = "Tutorials";
+    internal const string GameplayScene = "Level 1";
 
     [SerializeField] private bool titleScreen;
     [SerializeField] private Button settingsButton;
@@ -17,6 +19,7 @@ public sealed class GameMenu : MonoBehaviour
     private GameSettingsPanel settings;
     private ToothRhythm rhythm;
     private bool sceneChanging;
+    private bool startingGame;
     private bool previousListenerPause;
     private bool pausedBySettings;
     private int ignoreStartFrame;
@@ -34,7 +37,7 @@ public sealed class GameMenu : MonoBehaviour
 
     private void Update()
     {
-        if (sceneChanging)
+        if (sceneChanging || startingGame)
             return;
 
         if (Input.GetKeyDown(KeyCode.Escape))
@@ -54,13 +57,22 @@ public sealed class GameMenu : MonoBehaviour
             (RectTransform)settingsButton.transform, Input.mousePosition))
             return;
 
+        startingGame = true;
+        ClearSelection();
+        StartCoroutine(StartGame());
+    }
+
+    private IEnumerator StartGame()
+    {
         MenuButtonFeedback.PlaySound(startSound, startVolume);
-        LoadScene(GameplayScene);
+        if (TryGetComponent(out MenuLogoBite logoBite))
+            yield return logoBite.Play();
+        LoadScene(TutorialScene);
     }
 
     public void OpenSettings()
     {
-        if (sceneChanging || settings.gameObject.activeSelf)
+        if (sceneChanging || startingGame || settings.gameObject.activeSelf)
             return;
 
         if (!titleScreen)

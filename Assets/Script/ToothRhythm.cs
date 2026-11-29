@@ -1,6 +1,7 @@
 using System;
 using TMPro;
 using UnityEngine;
+using UnityEngine.SceneManagement;
 
 [RequireComponent(typeof(AudioSource))]
 public sealed class ToothRhythm : MonoBehaviour
@@ -9,6 +10,12 @@ public sealed class ToothRhythm : MonoBehaviour
     private const double PlaybackLeadTime = 0.12;
     private const int CountdownNumbers = 3;
     private const int CountdownBeatsPerNumber = 2;
+    private const double IntroJawOpenPoseBeats = 1.0;
+    private const double IntroJawCloseBeats = 1.0;
+    private const double IntroJawSpinBeats = 4.0;
+    private const double IntroJawOpenBeats = 1.0;
+    private const double IntroLeadBeats = IntroJawOpenPoseBeats + IntroJawCloseBeats + IntroJawSpinBeats;
+    private const double TutorialCompleteDisplayBeats = 2.0;
     private const double TutorialJawCloseBeats = 1.0;
     private const double TutorialJawRewindBeats = 2.0;
     private const double TutorialJawOpenBeats = 1.0;
@@ -36,6 +43,7 @@ public sealed class ToothRhythm : MonoBehaviour
     [SerializeField] private GameObject countdownPanel;
     [SerializeField] private TMP_Text countdownText;
     [SerializeField, Min(0f)] private float countdownBounceHeight = 24f;
+    [SerializeField] private bool spinJawsOnFirstCountdown;
 
 #if UNITY_EDITOR || DEVELOPMENT_BUILD
     [Header("Tutorial Debug")]
@@ -69,10 +77,14 @@ public sealed class ToothRhythm : MonoBehaviour
     private Quaternion tutorialUpperStartRotation;
     private Quaternion tutorialLowerStartRotation;
     private bool countdownActive;
+    private float introJawContact;
+    private double tutorialCompletedAt = double.PositiveInfinity;
     private bool listenerPauseBeforeCountdown;
     private double countdownStartedAt;
     private Vector2 countdownRestPosition;
     private int displayedCountdownNumber;
+
+    private bool HasOpeningJawIntro => spinJawsOnFirstCountdown && songStartPending;
 
     private double BeatsPerSecond => Math.Max(1f, songBpm) / SecondsPerMinute;
 
@@ -112,6 +124,7 @@ public sealed class ToothRhythm : MonoBehaviour
         songSource.pitch = 1f;
         songFinished = false;
         songStartPending = true;
+        tutorialCompletedAt = double.PositiveInfinity;
         jawBeatOffset = 0f;
         ApplyPanelShift(0f);
         ApplyRotation(upperBeatOffset, lowerBeatOffset);
@@ -154,8 +167,9 @@ public sealed class ToothRhythm : MonoBehaviour
         countdownActive = true;
         countdownStartedAt = Time.realtimeSinceStartupAsDouble;
         displayedCountdownNumber = 0;
-        countdownPanel.SetActive(true);
-        DrawCountdown(0.0);
+        if (HasOpeningJawIntro)
+            introJawContact = JawContactOffset();
+        DrawCountdownSequence(0.0);
     }
 
     public void CancelCountdown()
@@ -164,9 +178,33 @@ public sealed class ToothRhythm : MonoBehaviour
             return;
 
         countdownActive = false;
-        countdownPanel.SetActive(false);
-        countdownText.rectTransform.anchoredPosition = countdownRestPosition;
+        if (countdownPanel != null)
+            countdownPanel.SetActive(false);
+        if (countdownText != null)
+            countdownText.rectTransform.anchoredPosition = countdownRestPosition;
+        if (HasOpeningJawIntro && upTooth != null && downTooth != null)
+        {
+            jawBeatOffset = 0f;
+            ApplyPanelShift(0f);
+            ApplyRotation(upperBeatOffset, lowerBeatOffset);
+        }
         AudioListener.pause = listenerPauseBeforeCountdown;
+    }
+
+    private void DrawCountdownSequence(double elapsedBeats)
+    {
+        double numberBeats = elapsedBeats;
+        if (HasOpeningJawIntro)
+        {
+            DrawIntroJaws(elapsedBeats);
+            numberBeats -= IntroLeadBeats;
+        }
+
+        bool showNumbers = numberBeats >= 0.0;
+        if (countdownPanel.activeSelf != showNumbers)
+            countdownPanel.SetActive(showNumbers);
+        if (showNumbers)
+            DrawCountdown(numberBeats);
     }
 
     private void DrawCountdown(double elapsedBeats)
@@ -183,6 +221,19 @@ public sealed class ToothRhythm : MonoBehaviour
         float riseAndFall = Mathf.Sin(Mathf.PI * Mathf.Clamp01(phase / 0.60f));
         countdownText.rectTransform.anchoredPosition = countdownRestPosition +
             Vector2.up * (countdownBounceHeight * riseAndFall);
+
+    }
+
+    private void DrawIntroJaws(double elapsedBeats)
+    {
+        float close = Mathf.Clamp01((float)((elapsedBeats - IntroJawOpenPoseBeats) / IntroJawCloseBeats));
+        float spin = Mathf.Clamp01((float)((elapsedBeats - IntroJawOpenPoseBeats - IntroJawCloseBeats) / IntroJawSpinBeats));
+        float open = Mathf.Clamp01((float)((elapsedBeats - IntroLeadBeats) / IntroJawOpenBeats));
+        float fullRotation = 360f * Mathf.SmoothStep(0f, 1f, spin);
+        jawBeatOffset = introJawContact * Mathf.SmoothStep(0f, 1f, close) * (1f - Mathf.SmoothStep(0f, 1f, open));
+        ApplyPanelShift(0f);
+        upTooth.localRotation = UpperRotation(upperBeatOffset) * Quaternion.AngleAxis(-fullRotation, Vector3.forward);
+        downTooth.localRotation = LowerRotation(lowerBeatOffset) * Quaternion.AngleAxis(fullRotation, Vector3.forward);
     }
 
     private void Update()
@@ -190,8 +241,9 @@ public sealed class ToothRhythm : MonoBehaviour
         if (countdownActive)
         {
             double elapsedBeats = (Time.realtimeSinceStartupAsDouble - countdownStartedAt) * BeatsPerSecond;
-            if (elapsedBeats < CountdownNumbers * CountdownBeatsPerNumber)
-                DrawCountdown(elapsedBeats);
+            double duration = CountdownNumbers * CountdownBeatsPerNumber + (HasOpeningJawIntro ? IntroLeadBeats : 0.0);
+            if (elapsedBeats < duration)
+                DrawCountdownSequence(elapsedBeats);
             else
             {
                 CancelCountdown();
@@ -224,14 +276,30 @@ public sealed class ToothRhythm : MonoBehaviour
 
         double rate = BeatsPerSecond;
         double songBeat = (now - firstBeatTime) * rate;
+        if (treatment != null && treatment.TutorialComplete)
+        {
+            if (double.IsPositiveInfinity(tutorialCompletedAt))
+                tutorialCompletedAt = songBeat;
+            if (songBeat - tutorialCompletedAt >= TutorialCompleteDisplayBeats)
+            {
+                songFinished = true;
+                songSource.Stop();
+                SceneManager.LoadScene(GameMenu.GameplayScene);
+                return;
+            }
+        }
         if (treatment != null)
             treatment.SetBloodBeat(songBeat);
         if (salivaTreatment != null && treatment != null && songBeat >= 0.0)
         {
             bool canSchedule = !treatment.HasFocusedTooth && double.IsPositiveInfinity(tutorialJawResetAt);
             double wheelProgress = toothProgress + (now - lastDspTime) * rate;
-            if (salivaTreatment.Step(songBeat, wheelProgress, treatment, canSchedule))
+            if (salivaTreatment.Step(songBeat, wheelProgress, treatment, canSchedule, effectsSource))
+            {
                 treatment.RecordSalivaTutorialSuccess();
+                if (treatment.TutorialNeedsJawReset)
+                    BeginTutorialJawReset(firstBeatTime + Math.Ceiling(songBeat) / rate);
+            }
         }
         if (!double.IsPositiveInfinity(tutorialJawResetAt))
         {
@@ -337,8 +405,13 @@ public sealed class ToothRhythm : MonoBehaviour
         tutorialJawStartOffset = jawBeatOffset;
         tutorialUpperStartRotation = upTooth.localRotation;
         tutorialLowerStartRotation = downTooth.localRotation;
+        tutorialJawContact = JawContactOffset();
+    }
+
+    private float JawContactOffset()
+    {
         float gap = FindJawTip(upTooth, true) - FindJawTip(downTooth, false);
-        tutorialJawContact = Mathf.Max(0f, jawBeatOffset + gap * 0.5f);
+        return Mathf.Max(0f, jawBeatOffset + gap * 0.5f);
     }
 
     private void AdvanceTutorialJawReset(double now, double rate)

@@ -76,7 +76,7 @@ public sealed class ToothDecay : MonoBehaviour
     {
         needsTreatment = condition == ToothSpriteCatalog.Condition.Treatment;
         sustain = condition == ToothSpriteCatalog.Condition.Sustain;
-        extraction = false;
+        extraction = condition == ToothSpriteCatalog.Condition.Extraction;
     }
 
     public void MarkTreated()

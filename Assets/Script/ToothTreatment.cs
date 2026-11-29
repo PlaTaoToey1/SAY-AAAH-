@@ -24,8 +24,8 @@ public sealed class ToothTreatment : MonoBehaviour
     private const double ExtractionTapTolerance = 0.22;
     private const double ExtractionSlideBeats = 0.30;
     private const double GuideRecordingBeatsPerSecond = 144.0 / 60.0;
-    private const double SustainEarlyPressBeats = 0.30;
-    private const double SustainReleaseGrace = 0.25;
+    private const double SustainEarlyPressBeats = 0.40;
+    private const double SustainReleaseGrace = 0.30;
     private const double WarningBeats = 1.0;
     private const float MissPulseSeconds = 0.055f;
     private const int MissPulses = 3;
@@ -74,7 +74,7 @@ public sealed class ToothTreatment : MonoBehaviour
     private int tutorialCorrect;
     private enum TutorialStage
     {
-        LowerTreatment, UpperTreatment, LowerPairs, UpperPairs, Alternating, LowerSustain, UpperSustain, Saliva, Complete
+        LowerTreatment, UpperTreatment, LowerPairs, UpperPairs, Alternating, LowerSustain, UpperSustain, Saliva, Extraction, Complete
     }
 
     private TutorialStage tutorialStage;
@@ -83,9 +83,12 @@ public sealed class ToothTreatment : MonoBehaviour
     private float bloodRecoveryRemaining;
     private float bloodBeatPhase = -1f;
     public bool IsTutorial => tutorialProgressBackground != null;
+    public bool TutorialComplete => IsTutorial && tutorialStage == TutorialStage.Complete;
     public bool IsSalivaTutorial => IsTutorial && tutorialStage == TutorialStage.Saliva;
     public bool HasExtractionFocus => HasFocusedTooth && focusedTarget.Tooth.IsExtraction;
-    public bool TutorialNeedsJawReset => IsTutorial && tutorialStage < TutorialStage.Saliva && tutorialCorrect == TutorialGoal;
+    public bool TutorialNeedsJawReset => IsTutorial && (IsSalivaTutorial
+        ? tutorialCorrect == SalivaTutorialGoal
+        : tutorialStage < TutorialStage.Saliva && tutorialCorrect == TutorialGoal);
     public bool RoundLost => !IsTutorial && consecutiveMistakes >= MistakeLimit;
     [SerializeField] private TMP_Text upperGuideLabel;
     [SerializeField] private TMP_Text lowerGuideLabel;
@@ -451,7 +454,12 @@ public sealed class ToothTreatment : MonoBehaviour
     private void SetTutorialLane(Lane lane)
     {
         bool fromUpper = lane == upper;
-        bool sustainStage = tutorialStage == TutorialStage.LowerSustain || tutorialStage == TutorialStage.UpperSustain;
+        ToothSpriteCatalog.Condition lessonCondition = ToothSpriteCatalog.Condition.Treatment;
+        if (tutorialStage == TutorialStage.Extraction)
+            lessonCondition = ToothSpriteCatalog.Condition.Extraction;
+        else if (tutorialStage == TutorialStage.LowerSustain || tutorialStage == TutorialStage.UpperSustain)
+            lessonCondition = ToothSpriteCatalog.Condition.Sustain;
+
         foreach (Target target in lane.Targets)
         {
             int index = target.TutorialOrder;
@@ -461,6 +469,7 @@ public sealed class ToothTreatment : MonoBehaviour
             switch (tutorialStage)
             {
                 case TutorialStage.LowerTreatment:
+                case TutorialStage.Extraction:
                 case TutorialStage.LowerSustain: selected = !fromUpper && single; break;
                 case TutorialStage.UpperTreatment:
                 case TutorialStage.UpperSustain: selected = fromUpper && single; break;
@@ -469,8 +478,7 @@ public sealed class ToothTreatment : MonoBehaviour
                 case TutorialStage.Alternating: selected = index % 8 == (fromUpper ? 7 : 3); break;
                 default: selected = false; break;
             }
-            target.Tooth.SetTutorialCondition(!selected ? ToothSpriteCatalog.Condition.Normal :
-                sustainStage ? ToothSpriteCatalog.Condition.Sustain : ToothSpriteCatalog.Condition.Treatment);
+            target.Tooth.SetTutorialCondition(selected ? lessonCondition : ToothSpriteCatalog.Condition.Normal);
         }
     }
 
@@ -491,22 +499,18 @@ public sealed class ToothTreatment : MonoBehaviour
 
     public void RecordSalivaTutorialSuccess()
     {
-        if (!IsSalivaTutorial)
+        if (!IsSalivaTutorial || tutorialCorrect >= SalivaTutorialGoal)
             return;
 
         tutorialCorrect++;
-        if (tutorialCorrect == SalivaTutorialGoal)
-        {
-            tutorialStage = TutorialStage.Complete;
-            tutorialCorrect = TutorialGoal;
-        }
         UpdateTutorialProgress();
     }
 
 #if UNITY_EDITOR || DEVELOPMENT_BUILD
     public bool TrySkipTutorialStage()
     {
-        if (!IsTutorial || tutorialStage == TutorialStage.Complete)
+        if (!IsTutorial || tutorialStage == TutorialStage.Complete ||
+            (tutorialStage == TutorialStage.Extraction && tutorialCorrect == TutorialGoal))
             return false;
 
         EndFocus();
@@ -564,7 +568,10 @@ public sealed class ToothTreatment : MonoBehaviour
         foreach (Target target in lane.Targets)
         {
             target.Start = target.FirstStart;
-            target.NextFocusBeat = Math.Round(target.FirstStart - beatOffset);
+            double arrival = target.FirstStart - beatOffset;
+            target.NextFocusBeat = target.Tooth.IsSustain && !target.Tooth.IsExtraction ? arrival : Math.Round(arrival);
+            if (target.NextFocusBeat < 0.0 && target.NextFocusBeat >= -SustainEarlyPressBeats)
+                target.NextFocusBeat = 0.0;
             target.LastExtractionWarningBeat = double.NegativeInfinity;
             target.Warned = false;
             target.Started = false;
@@ -607,6 +614,8 @@ public sealed class ToothTreatment : MonoBehaviour
     public bool TryBeginFocus(double previousBeat, double nextBeat, AudioSource audioSource, out double startBeat)
     {
         startBeat = nextBeat;
+        if (IsTutorial && tutorialStage == TutorialStage.Complete)
+            return false;
         Target next = null;
         Lane lane = null;
         FindFocus(upper, previousBeat, ref startBeat, ref next, ref lane);
@@ -934,6 +943,8 @@ public sealed class ToothTreatment : MonoBehaviour
             focusedTarget.Treated = true;
             focusedTarget.Tooth.RemoveTooth();
             PlayLaneSound(focusedLane, extractionPop, volume);
+            if (IsTutorial && tutorialStage == TutorialStage.Extraction)
+                RecordTutorialSuccess();
         }
     }
 
@@ -972,6 +983,14 @@ public sealed class ToothTreatment : MonoBehaviour
         extractionGuideScheduled = false;
         if (target.Tooth != null)
             target.Tooth.ClearWarning();
+
+        if (IsTutorial && tutorialStage == TutorialStage.Extraction && tutorialCorrect == TutorialGoal)
+        {
+            tutorialStage = TutorialStage.Complete;
+            SetTutorialLane(lower);
+            foreach (Target remaining in lower.Targets)
+                remaining.Tooth.ApplyConfiguredSprite();
+        }
     }
 
     public void SkipNotesDuringFocus(double upperProgress, double lowerProgress)
@@ -1075,15 +1094,15 @@ public sealed class ToothTreatment : MonoBehaviour
             if (target.Tooth.IsFocused)
             {
                 double beatOffset = lane == upper ? UpperBeatOffset : LowerBeatOffset;
-                double untilFocus = target.NextFocusBeat + beatOffset - progress;
                 bool extraction = target.Tooth.IsExtraction;
-                double inputLead = extraction ? untilFocus : target.NextFocusBeat - toothProgress;
+                double untilFocus = extraction ? target.NextFocusBeat + beatOffset - progress :
+                    target.NextFocusBeat - toothProgress;
                 double grace = extraction ? ExtractionEarlyPressBeats : SustainEarlyPressBeats;
-                if (pressed && inputLead >= 0.0 && inputLead <= grace &&
-                    (approachingFocus == null || inputLead < -approachingInputBeat))
+                if (pressed && untilFocus >= 0.0 && untilFocus <= grace &&
+                    (approachingFocus == null || untilFocus < -approachingInputBeat))
                 {
                     approachingFocus = target;
-                    approachingInputBeat = -inputLead;
+                    approachingInputBeat = -untilFocus;
                 }
 
                 double warningLead = extraction ? ExtractionWarningLead : WarningBeats;
@@ -1404,6 +1423,9 @@ public sealed class ToothTreatment : MonoBehaviour
                 Math.Abs(releasedAt - targetEnd) <= SustainReleaseGrace;
             if (completed)
                 earned = Math.Max(0.01, earned);
+            bool canRetry = released && !completed && releasedAt < targetEnd - SustainReleaseGrace;
+            if (canRetry)
+                earned = 0.0;
             if (earned > 0 && (!IsTutorial || completed))
             {
                 target.Treated = true;
@@ -1411,7 +1433,8 @@ public sealed class ToothTreatment : MonoBehaviour
                 Score += earned;
             }
 
-            sustainComboJudged = true;
+            sustainAttempted = !canRetry;
+            sustainComboJudged = !canRetry;
             sustainComboPending = completed;
             if (!completed)
                 ResetCombo();
@@ -1488,7 +1511,8 @@ public sealed class ToothTreatment : MonoBehaviour
             if (tutorialStage == TutorialStage.Complete || TutorialNeedsJawReset)
             {
                 guide.enabled = true;
-                guide.text = tutorialStage == TutorialStage.Complete ? "TRAINING COMPLETE" : "4 / 4";
+                guide.text = tutorialStage == TutorialStage.Complete ? "TRAINING COMPLETE" :
+                    IsSalivaTutorial ? "2 / 2" : "4 / 4";
             }
             else if (IsSalivaTutorial)
             {
@@ -1499,6 +1523,7 @@ public sealed class ToothTreatment : MonoBehaviour
             {
                 guide.enabled = true;
                 guide.text = tutorialStage == TutorialStage.Alternating ? $"{lowerKey}  /  {upperKey}" :
+                    tutorialStage == TutorialStage.Extraction ? $"EXTRACTION   {lowerKey}" :
                     fromUpper ? $"UPPER   {upperKey}" : $"LOWER   {lowerKey}";
             }
         }
