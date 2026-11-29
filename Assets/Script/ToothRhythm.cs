@@ -296,6 +296,7 @@ public sealed class ToothRhythm : MonoBehaviour
             double wheelProgress = toothProgress + (now - lastDspTime) * rate;
             if (salivaTreatment.Step(songBeat, wheelProgress, treatment, canSchedule, effectsSource))
             {
+                treatment.PlaySalivaToolFeedback();
                 treatment.RecordSalivaTutorialSuccess();
                 if (treatment.TutorialNeedsJawReset)
                     BeginTutorialJawReset(firstBeatTime + Math.Ceiling(songBeat) / rate);

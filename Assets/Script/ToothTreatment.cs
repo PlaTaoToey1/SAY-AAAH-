@@ -61,11 +61,20 @@ public sealed class ToothTreatment : MonoBehaviour
     [SerializeField] private ComboDisplay comboDisplay;
     [SerializeField] private Image blood;
     [SerializeField] private Image bloodPressure;
+    [SerializeField] private Animator theeAnimator;
+    [SerializeField] private TreatmentVisualFeedback visualFeedback;
     [SerializeField] private TMP_Text roundLostLabel;
     [SerializeField, Min(0f)] private float bloodRecoveryDelay = 1f;
     [SerializeField, Min(0.01f)] private float bloodRecoveryPerSecond = 0.10f;
 
     private const float RestingBlood = 0.5f;
+    private const int SevereMistakeCount = 3;
+    private const float BloodPerMistake = (1f - RestingBlood) / MistakeLimit;
+    private static readonly int TheeFace = Animator.StringToHash("FaceSeverity");
+    private static readonly int TheeMiss = Animator.StringToHash("Miss");
+    private static readonly int TheeSevereMiss = Animator.StringToHash("SevereMiss");
+    private int theeFaceSeverity;
+    private float theeSevereBloodFloor;
     private const int MistakeLimit = 6;
     [Header("Tutorial")]
     [SerializeField] private Image tutorialProgressBackground;
@@ -497,6 +506,8 @@ public sealed class ToothTreatment : MonoBehaviour
         UpdateTutorialProgress();
     }
 
+    public void PlaySalivaToolFeedback() => visualFeedback?.PlayTool(TreatmentVisualFeedback.Tool.SalivaInjection);
+
     public void RecordSalivaTutorialSuccess()
     {
         if (!IsSalivaTutorial || tutorialCorrect >= SalivaTutorialGoal)
@@ -548,6 +559,15 @@ public sealed class ToothTreatment : MonoBehaviour
         bloodRecoveryRemaining = 0f;
         bloodBeatPhase = -1f;
         bloodLevel = RestingBlood;
+        visualFeedback?.ResetFeedback();
+        theeFaceSeverity = 0;
+        if (theeAnimator != null)
+        {
+            theeAnimator.ResetTrigger(TheeMiss);
+            theeAnimator.ResetTrigger(TheeSevereMiss);
+            theeAnimator.SetInteger(TheeFace, 0);
+            theeAnimator.Play("Reaction.Normal", 1, 0f);
+        }
         UpdateBloodDisplay();
         if (roundLostLabel != null)
             roundLostLabel.gameObject.SetActive(false);
@@ -942,6 +962,7 @@ public sealed class ToothTreatment : MonoBehaviour
                 AddCombo(4);
             focusedTarget.Treated = true;
             focusedTarget.Tooth.RemoveTooth();
+            visualFeedback?.PlayTool(TreatmentVisualFeedback.Tool.Pilers);
             PlayLaneSound(focusedLane, extractionPop, volume);
             if (IsTutorial && tutorialStage == TutorialStage.Extraction)
                 RecordTutorialSuccess();
@@ -1206,6 +1227,7 @@ public sealed class ToothTreatment : MonoBehaviour
             {
                 closest.Treated = true;
                 closest.Tooth.MarkTreated();
+                visualFeedback?.PlayTool(TreatmentVisualFeedback.Tool.Sickle);
                 Score += 1.0;
                 lane.LastScore = 1.0;
                 AddCombo(1);
@@ -1266,6 +1288,16 @@ public sealed class ToothTreatment : MonoBehaviour
         bloodLevel = Mathf.MoveTowards(bloodLevel, RestingBlood, bloodRecoveryPerSecond * recoveryTime);
     }
 
+    private void UpdateTheeFace()
+    {
+        if (theeAnimator == null || theeFaceSeverity == 0) return;
+        int nextFace = bloodLevel <= RestingBlood + 0.001f ? 0 :
+            theeFaceSeverity == 2 && bloodLevel < theeSevereBloodFloor ? 1 : theeFaceSeverity;
+        if (nextFace == theeFaceSeverity) return;
+        theeFaceSeverity = nextFace;
+        theeAnimator.SetInteger(TheeFace, nextFace);
+    }
+
     private void RecordMistake()
     {
         if (RoundLost)
@@ -1277,8 +1309,21 @@ public sealed class ToothTreatment : MonoBehaviour
             return;
 
         consecutiveMistakes++;
+        visualFeedback?.PlayMiss();
         bloodRecoveryRemaining = bloodRecoveryDelay;
-        bloodLevel = RoundLost ? 1f : Mathf.Clamp01(bloodLevel + (1f - RestingBlood) / MistakeLimit);
+        bloodLevel = RoundLost ? 1f : Mathf.Clamp01(bloodLevel + BloodPerMistake);
+        if (theeAnimator != null)
+        {
+            bool severe = consecutiveMistakes >= SevereMistakeCount;
+            theeFaceSeverity = severe ? 2 : 1;
+            if (severe)
+                theeSevereBloodFloor = Mathf.Max(RestingBlood + 0.001f,
+                    Mathf.Min(RestingBlood + 2f * BloodPerMistake, bloodLevel - BloodPerMistake * 0.5f));
+
+            theeAnimator.SetInteger(TheeFace, theeFaceSeverity);
+            theeAnimator.ResetTrigger(severe ? TheeMiss : TheeSevereMiss);
+            theeAnimator.SetTrigger(severe ? TheeSevereMiss : TheeMiss);
+        }
         if (RoundLost && roundLostLabel != null)
             roundLostLabel.gameObject.SetActive(true);
     }
@@ -1436,6 +1481,7 @@ public sealed class ToothTreatment : MonoBehaviour
             sustainAttempted = !canRetry;
             sustainComboJudged = !canRetry;
             sustainComboPending = completed;
+            if (completed) visualFeedback?.PlayTool(TreatmentVisualFeedback.Tool.Drill);
             if (!completed)
                 ResetCombo();
         }
@@ -1472,6 +1518,7 @@ public sealed class ToothTreatment : MonoBehaviour
     private void LateUpdate()
     {
         RecoverBlood(Time.deltaTime);
+        UpdateTheeFace();
         UpdateBloodDisplay();
         UpdateExtractionPanel();
         if (debugCanvas == null)
